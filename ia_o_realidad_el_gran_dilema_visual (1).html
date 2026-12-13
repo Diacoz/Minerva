@@ -1,0 +1,3955 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IA o realidad: el gran dilema visual</title>
+  <style>
+    /* =========================================================================
+       1. VARIABLES DE DISEÑO Y ESTILOS BASE (100 % AUTOCONTENIDO, SIN CDN)
+       ========================================================================= */
+    :root {
+      --bg-page: #eef3f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafd;
+      --bg-muted: #f1f5f9;
+      --primary-blue: #004c97;
+      --primary-blue-dark: #00356b;
+      --primary-blue-soft: #e8f1fb;
+      --accent-magenta: #e6007e;
+      --accent-magenta-hover: #c9006e;
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: #fef3c7;
+      --success-border: #10b981;
+      --success-bg: #ecfdf5;
+      --error-border: #f43f5e;
+      --error-bg: #fff1f2;
+      --error-red: #be123c;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-soft: #dbe4ef;
+      --border-strong: #cbd5e1;
+      --shadow-card: 0 18px 44px rgba(0, 53, 107, 0.12);
+      --shadow-soft: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius-card: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-pill: 9999px;
+      --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      text-transform: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      text-transform: none;
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--primary-blue-dark);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.12);
+    }
+
+    /* =========================================================================
+       2. BARRA SUPERIOR FIJA (STICKY) MINIMALISTA EN BLANCO
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-soft);
+      box-shadow: 0 2px 12px rgba(0, 53, 107, 0.05);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary-blue), var(--accent-magenta));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      box-shadow: 0 6px 14px rgba(0, 76, 151, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary-blue-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--primary-blue-soft);
+      border-color: var(--primary-blue);
+      color: var(--primary-blue-dark);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn:focus-visible {
+      outline: 3px solid var(--accent-amber);
+      outline-offset: 2px;
+    }
+
+    .pill-btn--voice-active {
+      background: var(--accent-magenta);
+      border-color: var(--accent-magenta);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(230, 0, 126, 0.26);
+    }
+
+    .pill-btn--voice-active:hover {
+      background: var(--accent-magenta-hover);
+      border-color: var(--accent-magenta-hover);
+      color: #ffffff;
+    }
+
+    .pill-btn--read {
+      background: var(--accent-amber-soft);
+      border-color: #fcd34d;
+      color: #78350f;
+    }
+
+    .pill-btn--read:hover {
+      background: #fde68a;
+      border-color: var(--accent-amber);
+      color: #451a03;
+    }
+
+    /* =========================================================================
+       3. CONTENEDOR PRINCIPAL TIPO TARJETA MODERNA (BORDES 24PX)
+       ========================================================================= */
+    .stage-wrapper {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(0, 76, 151, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-header-bar {
+      background: var(--primary-blue);
+      color: #ffffff;
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .nav-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .circle-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-magenta);
+      color: #ffffff;
+      font-size: 1.3rem;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+      transition: transform 0.14s ease, background-color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .circle-nav-btn:hover:not(:disabled) {
+      background: var(--accent-magenta-hover);
+      transform: scale(1.06);
+    }
+
+    .circle-nav-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .screen-heading-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen-kicker {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #bae6fd;
+    }
+
+    .screen-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .progress-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      max-width: 360px;
+      min-width: 210px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-magenta);
+      border-radius: var(--radius-pill);
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-pct {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .card-body {
+      flex: 1;
+      padding: 24px 28px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-animate {
+      animation: fadeSlideIn 0.24s ease-out forwards;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-shortcuts-footer {
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-soft);
+      padding: 10px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       4. PALABRAS SINCRONIZADAS PARA LECTURA TTS (.active-word)
+       ========================================================================= */
+    .tts-word {
+      display: inline;
+      padding: 1px 3px;
+      margin: 0 -1px;
+      border-radius: 6px;
+      transition: background-color 0.08s ease, color 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .tts-word.spoken {
+      background-color: rgba(255, 224, 102, 0.32);
+    }
+
+    .tts-word.active-word {
+      background-color: #ffe066 !important;
+      color: #0f172a !important;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+      outline: 2px solid #f59e0b;
+    }
+
+    /* =========================================================================
+       5. PORTADA (SLIDE 0)
+       ========================================================================= */
+    .hero-box {
+      text-align: center;
+      max-width: 820px;
+      margin: 0 auto 20px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-blue-soft);
+      color: var(--primary-blue);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+      font-weight: 800;
+      color: var(--primary-blue-dark);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-desc {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .keyboard-tip-banner {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      font-size: 0.86rem;
+      color: var(--primary-blue-dark);
+      font-weight: 600;
+    }
+
+    .hero-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .segmented-audio {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-soft);
+    }
+
+    .segmented-audio button {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .segmented-audio button.is-selected {
+      background: #ffffff;
+      color: var(--primary-blue-dark);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    }
+
+    .btn-primary-magenta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 28px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--accent-magenta);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(230, 0, 126, 0.28);
+      transition: transform 0.15s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .btn-primary-magenta:hover {
+      background: var(--accent-magenta-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(230, 0, 126, 0.36);
+    }
+
+    .preview-section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 920px) {
+      .preview-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 540px) {
+      .preview-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .preview-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .preview-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary-blue);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .preview-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      cursor: zoom-in;
+    }
+
+    .preview-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-num-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.84);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .preview-loupe-btn {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--primary-blue-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .preview-loupe-btn:hover {
+      background: var(--primary-blue-soft);
+      border-color: var(--primary-blue);
+    }
+
+    /* =========================================================================
+       6. LÁMINAS 1 A 6
+       ========================================================================= */
+    .lamina-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 26px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .lamina-grid.image-right .lamina-media-col {
+      order: 2;
+    }
+
+    .lamina-grid.image-right .lamina-content-col {
+      order: 1;
+    }
+
+    @media (max-width: 860px) {
+      .lamina-grid {
+        grid-template-columns: 1fr;
+      }
+      .lamina-grid.image-right .lamina-media-col,
+      .lamina-grid.image-right .lamina-content-col {
+        order: initial;
+      }
+    }
+
+    .lamina-media-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .photo-frame {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #0f172a;
+      border: 2px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+      min-height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      transition: border-color 0.18s ease;
+    }
+
+    .photo-frame:hover {
+      border-color: var(--primary-blue);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      max-height: 410px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .photo-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .btn-loupe-wide {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--primary-blue);
+      background: var(--primary-blue-soft);
+      color: var(--primary-blue-dark);
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .btn-loupe-wide:hover {
+      background: #d5e6fa;
+      transform: translateY(-1px);
+    }
+
+    .lamina-content-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .question-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .question-lead-in {
+      display: block;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .question-prompt-cue {
+      display: inline-block;
+      padding: 3px 10px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      background: var(--accent-amber-soft);
+      color: #78350f;
+      font-size: 0.86rem;
+      font-weight: 800;
+      border: 1px solid #fde68a;
+    }
+
+    .question-text {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary-blue-dark);
+      line-height: 1.38;
+    }
+
+    .answer-instruction-hint {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .mini-audio-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+      color: var(--primary-blue);
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .mini-audio-btn:hover {
+      background: var(--accent-amber-soft);
+    }
+
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-card {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--text-main);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .option-card:hover:not(:disabled) {
+      border-color: var(--primary-blue);
+      background: var(--primary-blue-soft);
+      transform: translateY(-1px);
+    }
+
+    .option-card:disabled {
+      cursor: default;
+    }
+
+    .option-key-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: var(--bg-muted);
+      color: var(--primary-blue-dark);
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-label-text {
+      font-size: 0.96rem;
+      font-weight: 600;
+      line-height: 1.44;
+      flex: 1;
+    }
+
+    .option-card.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #064e3b;
+    }
+
+    .option-card.is-correct .option-key-badge {
+      background: var(--success-border);
+      color: #ffffff;
+    }
+
+    .option-card.is-wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: #881337;
+    }
+
+    .option-card.is-wrong .option-key-badge {
+      background: var(--error-border);
+      color: #ffffff;
+    }
+
+    .option-card.is-dimmed {
+      opacity: 0.58;
+      background: var(--bg-subtle);
+    }
+
+    /* Caja de retroalimentación dentro del mismo fondo blanco (#ffffff) */
+    .feedback-panel {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      border: 2px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feedback-panel.fb-ok {
+      border-color: var(--success-border);
+    }
+
+    .feedback-panel.fb-fail {
+      border-color: var(--error-border);
+    }
+
+    .feedback-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .feedback-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .fb-ok .feedback-status-pill { background: var(--success-border); }
+    .fb-fail .feedback-status-pill { background: var(--error-border); }
+
+    .feedback-heading {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary-blue-dark);
+    }
+
+    .feedback-copy {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .feedback-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-muted);
+    }
+
+    .btn-next-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--primary-blue);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 76, 151, 0.24);
+      transition: background-color 0.15s ease, transform 0.14s ease;
+    }
+
+    .btn-next-primary:hover {
+      background: var(--primary-blue-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-next-primary:focus-visible {
+      outline: 3px solid var(--accent-amber);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       7. DIAPOSITIVA FINAL DE SÍNTESIS EN 3 PASOS (SLIDE 7)
+       ========================================================================= */
+    .final-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .final-step-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+    }
+
+    .final-step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .final-step-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--primary-blue-dark);
+    }
+
+    .counter-pill {
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-blue-soft);
+      color: var(--primary-blue-dark);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .final-pick-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .final-pick-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 540px) {
+      .final-pick-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .pick-tile {
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .pick-tile.is-picked {
+      border-color: var(--accent-magenta);
+      box-shadow: 0 6px 16px rgba(230, 0, 126, 0.16);
+    }
+
+    .pick-toggle-btn {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pick-tile.is-picked .pick-toggle-btn {
+      background: var(--accent-magenta);
+      border-color: var(--accent-magenta);
+      color: #ffffff;
+    }
+
+    .reasons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .reasons-grid { grid-template-columns: 1fr; }
+    }
+
+    .reason-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reason-box select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .sequence-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sequence-input {
+      width: 220px;
+      padding: 11px 16px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-strong);
+      background: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--primary-blue-dark);
+    }
+
+    .sequence-input:focus {
+      outline: none;
+      border-color: var(--primary-blue);
+    }
+
+    .diploma-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 55%, #fefce8 100%);
+      border: 2px solid var(--success-border);
+      border-radius: var(--radius-card);
+      padding: 22px 24px;
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cultural-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .cultural-list { grid-template-columns: 1fr; }
+    }
+
+    .cultural-list li {
+      background: #ffffff;
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       8. MODALES ACCESIBLES Y VISOR DE LUPA A PANTALLA COMPLETA (z-index: 9999)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.hidden,
+    .hidden {
+      display: none !important;
+    }
+
+    .modal-dialog {
+      background: #ffffff;
+      border-radius: var(--radius-card);
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      animation: fadeSlideIn 0.22s ease-out;
+    }
+
+    .modal-header {
+      background: var(--primary-blue);
+      color: #ffffff;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .modal-close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .field-group select,
+    .field-group input[type="range"] {
+      width: 100%;
+    }
+
+    .field-group select {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      font-size: 0.86rem;
+    }
+
+    /* Visor de lupa a pantalla completa */
+    #fullscreen-loupe-modal {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9999;
+      background: rgba(8, 13, 24, 0.96);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    .loupe-topbar {
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .loupe-zoom-group {
+      display: inline-flex;
+      background: #1e293b;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .zoom-preset-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zoom-preset-btn.is-active {
+      background: var(--accent-amber);
+      color: #0f172a;
+    }
+
+    .loupe-viewport {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #050811;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .loupe-viewport:active {
+      cursor: grabbing;
+    }
+
+    #loupe-target-img {
+      max-width: 92vw;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 12px;
+      transition: transform 0.08s ease-out;
+    }
+
+    #precision-loupe {
+      position: fixed;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      border: 4px solid #ffe066;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.85), inset 0 0 14px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 10010;
+      background-repeat: no-repeat;
+      display: none;
+    }
+
+    .loupe-bottombar {
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      padding: 9px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9500;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lienzo festivo para papel picado al completar la síntesis final -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- 1. BARRA SUPERIOR FIJA (STICKY) MINIMALISTA EN BLANCO -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">📷</div>
+        <div>
+          <h1 class="brand-title">IA o realidad: el gran dilema visual</h1>
+          <span class="brand-subtitle">Alfabetización visual e historia de la fotografía</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-master-mute" type="button" class="pill-btn" aria-pressed="false" title="Silenciar o activar lectura automática (M)">
+          <span id="master-mute-icon">🔇</span>
+          <span id="master-mute-label">Lectura silenciada</span>
+        </button>
+
+        <button id="btn-tts-read-all" type="button" class="pill-btn pill-btn--read" title="Leer o detener lectura de pantalla (S)">
+          <span>🔊</span>
+          <span id="read-all-label">Leer pantalla</span>
+        </button>
+
+        <button id="btn-open-instructions" type="button" class="pill-btn">
+          <span>?</span>
+          <span>Instrucciones</span>
+        </button>
+
+        <button id="btn-open-settings" type="button" class="pill-btn">
+          <span>⚙</span>
+          <span>Ajustes</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. CONTENEDOR PRINCIPAL TIPO TARJETA MODERNA -->
+  <main class="stage-wrapper">
+    <section class="app-card" aria-live="polite">
+      <!-- Cabecera interna azul institucional #004c97 con botones circulares magenta #e6007e -->
+      <div class="card-header-bar">
+        <div class="nav-cluster">
+          <button id="btn-prev-slide" type="button" class="circle-nav-btn" title="Pantalla anterior (Flecha izquierda)" aria-label="Pantalla anterior">
+            ‹
+          </button>
+          <button id="btn-next-slide" type="button" class="circle-nav-btn" title="Pantalla siguiente (Flecha derecha)" aria-label="Pantalla siguiente">
+            ›
+          </button>
+          <div class="screen-heading-group">
+            <span id="card-kicker" class="screen-kicker">Inicio del recorrido</span>
+            <h2 id="card-screen-title" class="screen-title">Portada interactiva</h2>
+          </div>
+        </div>
+
+        <div class="progress-cluster">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
+            <div id="top-progress-bar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <span id="top-progress-label" class="progress-pct">0 %</span>
+        </div>
+      </div>
+
+      <!-- Cuerpo dinámico de cada diapositiva -->
+      <div id="slide-surface" class="card-body"></div>
+
+      <!-- Barra inferior discreta con atajos de teclado -->
+      <footer class="card-shortcuts-footer">
+        <span id="shortcuts-help-text">
+          Teclado: <kbd>1</kbd> <kbd>2</kbd> Elegir opción · <kbd>Enter</kbd> o <kbd>Espacio</kbd> Siguiente · <kbd>L</kbd> Lupa · <kbd>R</kbd> Reintentar · <kbd>M</kbd> Silenciar
+        </span>
+        <span style="color: var(--text-muted);">Atajos: <kbd>S</kbd> Leer · <kbd>←</kbd> <kbd>→</kbd> Navegar</span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- 3. MODAL DE INSTRUCCIONES -->
+  <div id="instructions-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="instructions-title">
+    <div id="instructions-card" class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="instructions-title">Guía de observación crítica e instrucciones</h2>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button type="button" class="pill-btn" style="padding: 5px 11px; font-size: 0.78rem;" onclick="speakSection('instructions-card')">
+            🔊 Escuchar
+          </button>
+          <button id="btn-close-instructions" type="button" class="modal-close-x" aria-label="Cerrar instrucciones">✕</button>
+        </div>
+      </div>
+      <div id="instructions-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="btn-accept-instructions" type="button" class="btn-next-primary">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. MODAL DE AJUSTES (VOZ E IMÁGENES LOCALES / EXPORTACIÓN) -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="settings-title">Ajustes de voz e imágenes locales</h2>
+        <button id="btn-close-settings" type="button" class="modal-close-x" aria-label="Cerrar ajustes">✕</button>
+      </div>
+      <div class="modal-body" id="settings-dropzone">
+        <p id="active-voice-summary" style="margin: 0; font-size: 0.84rem; font-weight: 700; color: var(--primary-blue);">
+          Voz activa: seleccionando voz femenina rioplatense...
+        </p>
+
+        <div class="settings-grid">
+          <div class="field-group">
+            <label for="sel-voice-filter">Filtrar voces por región</label>
+            <select id="sel-voice-filter">
+              <option value="rioplatense_female">Argentina y Uruguay (femeninas)</option>
+              <option value="spanish_all" selected>Todas las voces en español</option>
+              <option value="all">Todas las voces del navegador</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="sel-browser-voice">Voz seleccionada</label>
+            <select id="sel-browser-voice">
+              <option value="">Cargando voces del navegador...</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="rng-tts-rate">Velocidad de lectura: <span id="lbl-tts-rate">1.00x</span></label>
+            <input id="rng-tts-rate" type="range" min="0.7" max="1.4" step="0.05" value="1.0" />
+          </div>
+
+          <div class="field-group">
+            <label for="rng-tts-pitch">Tono base de voz: <span id="lbl-tts-pitch">1.05</span></label>
+            <input id="rng-tts-pitch" type="range" min="0.8" max="1.3" step="0.05" value="1.05" />
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;">
+          <button type="button" id="btn-test-voice" class="btn-next-primary" style="padding: 8px 16px; font-size: 0.85rem;">
+            🔊 Probar declamación interrogativa
+          </button>
+          <span id="voice-preview-box" style="font-size: 0.84rem; color: var(--text-main);">
+            <span id="voice-preview-sentence"></span>
+          </span>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 4px 0;" />
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+            <strong style="color: var(--primary-blue-dark); font-size: 0.92rem;">
+              Sustituir o exportar imágenes locales (IndexedDB)
+            </strong>
+            <span id="storage-status-badge" class="counter-pill">Respaldo fotorrealista activo</span>
+          </div>
+          <p style="margin: 0; font-size: 0.82rem; color: var(--text-muted);">
+            Puedes cargar archivos PNG, JPG o WebP desde tu equipo (también arrastrando aquí o pegando con Ctrl+V; detecta automáticamente por nombre «Ave» → 2, «Reflejo» → 4 y «Tren» o «Vía» → 5) y descargar una copia HTML autónoma con todas las imágenes incrustadas.
+          </p>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <label class="btn-secondary" style="cursor: pointer;">
+              <span>📁 Cargar imágenes locales (detección automática)</span>
+              <input type="file" accept="image/*" multiple class="hidden" onchange="handleSmartBatchUpload(this.files)" />
+            </label>
+
+            <button type="button" class="btn-primary-magenta" style="padding: 9px 18px; font-size: 0.84rem;" onclick="exportStandaloneHtml()">
+              <span>⬇ Descargar HTML con imágenes incrustadas</span>
+            </button>
+          </div>
+
+          <div class="settings-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <label class="btn-secondary" style="justify-content: center; font-size: 0.78rem; padding: 7px 10px;">
+              <span>Lámina 2</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleSingleUpload(2, this)" />
+            </label>
+            <label class="btn-secondary" style="justify-content: center; font-size: 0.78rem; padding: 7px 10px;">
+              <span>Lámina 4</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleSingleUpload(4, this)" />
+            </label>
+            <label class="btn-secondary" style="justify-content: center; font-size: 0.78rem; padding: 7px 10px;">
+              <span>Lámina 5</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleSingleUpload(5, this)" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-accept-settings" type="button" class="btn-next-primary">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. VISOR MODAL DE LUPA A PANTALLA COMPLETA (z-index: 9999) -->
+  <div id="fullscreen-loupe-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="loupe-modal-title">
+    <div class="loupe-topbar">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span id="loupe-modal-badge" style="padding: 4px 12px; border-radius: 999px; background: var(--accent-magenta); font-weight: 800; font-size: 0.82rem;">
+          Lámina 1
+        </span>
+        <strong id="loupe-modal-title" style="font-size: 0.98rem;">Inspección ampliada</strong>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+        <div class="loupe-zoom-group" role="group" aria-label="Niveles de ampliación">
+          <button type="button" data-zoom="1" class="zoom-preset-btn is-active">100 % [1]</button>
+          <button type="button" data-zoom="1.75" class="zoom-preset-btn">175 % [2]</button>
+          <button type="button" data-zoom="2.5" class="zoom-preset-btn">250 % [3]</button>
+          <button type="button" data-zoom="3.5" class="zoom-preset-btn">350 % [4]</button>
+        </div>
+
+        <button id="btn-toggle-precision-lens" type="button" aria-pressed="true"
+          style="padding: 8px 14px; border-radius: 10px; border: none; background: var(--accent-amber); color: #0f172a; font-weight: 800; font-size: 0.82rem; cursor: pointer;">
+          🔎 Lente circular [C]: activada
+        </button>
+
+        <button id="btn-close-loupe-modal" type="button"
+          style="padding: 8px 16px; border-radius: 10px; border: none; background: var(--accent-magenta); color: #ffffff; font-weight: 800; font-size: 0.86rem; cursor: pointer;">
+          ← Volver a la pregunta (Esc)
+        </button>
+      </div>
+    </div>
+
+    <div id="loupe-viewport" class="loupe-viewport">
+      <img id="loupe-target-img" src="" alt="Imagen ampliada para inspección detallada" draggable="false" />
+    </div>
+
+    <div id="precision-loupe"></div>
+
+    <div class="loupe-bottombar">
+      <span>
+        Controles: teclas <strong>1</strong>–<strong>4</strong> nivel de zoom · <strong>C</strong> lente circular · <strong>Flechas</strong> desplazar imagen · <strong>Esc</strong> volver.
+      </span>
+      <span id="loupe-status-readout" style="font-family: var(--font-mono); color: #fde047; font-weight: 700;">
+        Ampliación: 100 %
+      </span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PERSISTENCIA EN INDEXEDDB Y RESPALDO FOTORREALISTA DE ALTA RESOLUCIÓN
+    // =========================================================================
+    const DB_NAME = "ia_o_realidad_dilema_visual_db";
+    const STORE_NAME = "custom_laminas";
+    const customDataUrls = {};
+    const photorealisticFallbacks = {};
+    const resolvedBestUrl = {};
+
+    function openImageDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB no disponible"));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveCustomImageToDb(num, dataUrl) {
+      customDataUrls[num] = dataUrl;
+      resolvedBestUrl[num] = dataUrl;
+      try {
+        const db = await openImageDb();
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(dataUrl, String(num));
+      } catch (e) {}
+    }
+
+    async function loadCustomImagesFromDb() {
+      try {
+        const db = await openImageDb();
+        await new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.openCursor();
+          req.onsuccess = (ev) => {
+            const cursor = ev.target.result;
+            if (cursor) {
+              const n = Number(cursor.key);
+              customDataUrls[n] = cursor.value;
+              resolvedBestUrl[n] = cursor.value;
+              cursor.continue();
+            } else {
+              resolve();
+            }
+          };
+          req.onerror = () => resolve();
+        });
+      } catch (e) {}
+    }
+
+    // Genera un respaldo fotorrealista de alta resolución (960x640) en data:image/jpeg;base64
+    function buildPhotorealisticFallbackDataUrl(num) {
+      if (photorealisticFallbacks[num]) return photorealisticFallbacks[num];
+      const canvas = document.createElement("canvas");
+      canvas.width = 960;
+      canvas.height = 640;
+      const ctx = canvas.getContext("2d");
+
+      function addFilmGrain(amount, monochrome) {
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        let seed = num * 9301 + 49297;
+        for (let i = 0; i < d.length; i += 4) {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          const n = ((seed / 4294967296) - 0.5) * amount;
+          if (monochrome) {
+            const lum = Math.max(0, Math.min(255, d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 + n));
+            d[i] = d[i + 1] = d[i + 2] = lum;
+          } else {
+            d[i] = Math.max(0, Math.min(255, d[i] + n));
+            d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+            d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      if (num === 1) {
+        // Respaldo documental blanco y negro inspirado en "Madre migrante" (1936)
+        const bg = ctx.createRadialGradient(470, 270, 40, 480, 320, 560);
+        bg.addColorStop(0, "#cbd5e1");
+        bg.addColorStop(0.55, "#64748b");
+        bg.addColorStop(1, "#1e293b");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 960, 640);
+
+        ctx.strokeStyle = "rgba(15,23,42,0.28)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(120, 0);
+        ctx.lineTo(310, 640);
+        ctx.stroke();
+
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.ellipse(480, 520, 210, 170, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        const faceGrad = ctx.createRadialGradient(465, 240, 18, 480, 260, 130);
+        faceGrad.addColorStop(0, "#e2e8f0");
+        faceGrad.addColorStop(0.7, "#94a3b8");
+        faceGrad.addColorStop(1, "#475569");
+        ctx.fillStyle = faceGrad;
+        ctx.beginPath();
+        ctx.ellipse(480, 255, 86, 114, -0.05, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.ellipse(480, 195, 98, 66, -0.08, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.ellipse(425, 345, 26, 48, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        addFilmGrain(24, true);
+      } else if (num === 2) {
+        // Respaldo IA: Ave zancuda al atardecer con sombra triangular apuntando hacia el sol
+        const sky = ctx.createLinearGradient(0, 0, 0, 390);
+        sky.addColorStop(0, "#475569");
+        sky.addColorStop(0.45, "#d97706");
+        sky.addColorStop(1, "#fde68a");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 960, 390);
+
+        const sun = ctx.createRadialGradient(95, 72, 10, 95, 72, 190);
+        sun.addColorStop(0, "#ffffff");
+        sun.addColorStop(0.25, "#fef08a");
+        sun.addColorStop(1, "rgba(253, 224, 71, 0)");
+        ctx.fillStyle = sun;
+        ctx.fillRect(0, 0, 380, 320);
+
+        const water = ctx.createLinearGradient(0, 390, 0, 640);
+        water.addColorStop(0, "#f59e0b");
+        water.addColorStop(0.4, "#b45309");
+        water.addColorStop(1, "#451a03");
+        ctx.fillStyle = water;
+        ctx.fillRect(0, 390, 960, 250);
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.56)";
+        ctx.beginPath();
+        ctx.moveTo(525, 445);
+        ctx.lineTo(135, 555);
+        ctx.lineTo(445, 462);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#e11d48";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(530, 325);
+        ctx.lineTo(540, 445);
+        ctx.moveTo(585, 320);
+        ctx.lineTo(615, 375);
+        ctx.lineTo(592, 445);
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.ellipse(555, 285, 72, 46, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.ellipse(565, 272, 68, 34, -0.12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(482, 238, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(474, 242, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(465, 248);
+        ctx.lineTo(426, 315);
+        ctx.stroke();
+
+        addFilmGrain(14, false);
+      } else if (num === 3) {
+        // Respaldo real: Edificio Flatiron (1938), Berenice Abbott
+        const sky = ctx.createLinearGradient(0, 0, 0, 640);
+        sky.addColorStop(0, "#cbd5e1");
+        sky.addColorStop(1, "#64748b");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 960, 640);
+
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(0, 490, 960, 150);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.beginPath();
+        ctx.moveTo(480, 65);
+        ctx.lineTo(665, 130);
+        ctx.lineTo(665, 515);
+        ctx.lineTo(480, 525);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#475569";
+        ctx.beginPath();
+        ctx.moveTo(480, 65);
+        ctx.lineTo(310, 135);
+        ctx.lineTo(310, 515);
+        ctx.lineTo(480, 525);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#1e293b";
+        for (let row = 0; row < 12; row++) {
+          const y = 125 + row * 31;
+          for (let col = 0; col < 5; col++) {
+            ctx.fillRect(496 + col * 31, y, 16, 19);
+            ctx.fillRect(330 + col * 28, y + 3, 14, 18);
+          }
+        }
+
+        addFilmGrain(22, true);
+      } else if (num === 4) {
+        // Respaldo IA: Pato con pico amarillo cerrado arriba y abierto en el reflejo
+        const bank = ctx.createLinearGradient(0, 0, 0, 345);
+        bank.addColorStop(0, "#3f6212");
+        bank.addColorStop(1, "#65a30d");
+        ctx.fillStyle = bank;
+        ctx.fillRect(0, 0, 960, 345);
+
+        const pond = ctx.createLinearGradient(0, 345, 0, 640);
+        pond.addColorStop(0, "#4d7c0f");
+        pond.addColorStop(0.5, "#365314");
+        pond.addColorStop(1, "#1a2e05");
+        ctx.fillStyle = pond;
+        ctx.fillRect(0, 345, 960, 295);
+
+        ctx.fillStyle = "#78716c";
+        ctx.beginPath();
+        ctx.ellipse(430, 250, 76, 48, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(482, 165, 30, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#d6d3d1";
+        ctx.beginPath();
+        ctx.ellipse(335, 200, 88, 42, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.moveTo(508, 162);
+        ctx.lineTo(558, 174);
+        ctx.lineTo(508, 182);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.save();
+        ctx.globalAlpha = 0.86;
+        ctx.fillStyle = "#78716c";
+        ctx.beginPath();
+        ctx.ellipse(430, 435, 76, 46, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(482, 520, 30, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#d6d3d1";
+        ctx.beginPath();
+        ctx.ellipse(335, 485, 88, 40, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.moveTo(508, 512);
+        ctx.lineTo(564, 504);
+        ctx.lineTo(508, 520);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(508, 524);
+        ctx.lineTo(562, 536);
+        ctx.lineTo(508, 532);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        addFilmGrain(14, false);
+      } else if (num === 5) {
+        // Respaldo IA: Estación ferroviaria con muro inclinado y riel en S
+        const sky = ctx.createLinearGradient(0, 0, 960, 440);
+        sky.addColorStop(0, "#38bdf8");
+        sky.addColorStop(0.55, "#fed7aa");
+        sky.addColorStop(1, "#f59e0b");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 960, 450);
+
+        ctx.fillStyle = "#4d7c0f";
+        ctx.fillRect(0, 450, 960, 190);
+
+        ctx.fillStyle = "#fef3c7";
+        ctx.beginPath();
+        ctx.moveTo(520, 145);
+        ctx.lineTo(790, 210);
+        ctx.lineTo(810, 455);
+        ctx.lineTo(485, 455);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.moveTo(500, 150);
+        ctx.quadraticCurveTo(660, 165, 815, 220);
+        ctx.lineTo(795, 232);
+        ctx.lineTo(515, 168);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(545, 215, 36, 68);
+        ctx.fillRect(635, 235, 28, 42);
+        ctx.fillRect(715, 252, 42, 34);
+
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(110, 640);
+        ctx.lineTo(295, 465);
+        ctx.moveTo(290, 640);
+        ctx.lineTo(345, 465);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(645, 640);
+        ctx.bezierCurveTo(470, 580, 560, 520, 385, 465);
+        ctx.stroke();
+
+        addFilmGrain(14, false);
+      } else {
+        // Respaldo real: Paisaje del río Snake, Wyoming (1942), Ansel Adams
+        const sky = ctx.createLinearGradient(0, 0, 0, 310);
+        sky.addColorStop(0, "#1e293b");
+        sky.addColorStop(0.65, "#64748b");
+        sky.addColorStop(1, "#e2e8f0");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 960, 310);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.moveTo(0, 310);
+        ctx.lineTo(180, 210);
+        ctx.lineTo(340, 145);
+        ctx.lineTo(460, 225);
+        ctx.lineTo(610, 160);
+        ctx.lineTo(790, 235);
+        ctx.lineTo(960, 205);
+        ctx.lineTo(960, 310);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(0, 305, 960, 335);
+
+        const river = ctx.createLinearGradient(0, 320, 0, 640);
+        river.addColorStop(0, "#f8fafc");
+        river.addColorStop(1, "#94a3b8");
+        ctx.fillStyle = river;
+        ctx.beginPath();
+        ctx.moveTo(430, 315);
+        ctx.bezierCurveTo(640, 360, 240, 440, 590, 520);
+        ctx.bezierCurveTo(780, 565, 420, 610, 340, 640);
+        ctx.lineTo(230, 640);
+        ctx.bezierCurveTo(320, 600, 640, 560, 465, 515);
+        ctx.bezierCurveTo(140, 435, 540, 355, 395, 315);
+        ctx.closePath();
+        ctx.fill();
+
+        addFilmGrain(22, true);
+      }
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      photorealisticFallbacks[num] = dataUrl;
+      return dataUrl;
+    }
+
+    const LAMINAS_DATA = [
+      {
+        num: 1,
+        isAI: false,
+        imageSide: "right",
+        title: "Lámina 1",
+        subtitle: "Dorothea Lange · «Madre migrante» (1936)",
+        authorWork: "«Madre migrante» (1936), Dorothea Lange",
+        candidateUrls: [
+          "https://upload.wikimedia.org/wikipedia/commons/5/54/Lange-MigrantMother02.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Lange-MigrantMother02.jpg/1024px-Lange-MigrantMother02.jpg"
+        ],
+        alt: "Fotografía documental en blanco y negro Madre migrante capturada por Dorothea Lange en 1936",
+        leadIn: "Observa los rostros en este retrato documental.",
+        question: "¿Una piel uniforme o una simetría facial perfecta son suficientes por sí solas para afirmar que una imagen fue generada por IA?",
+        options: [
+          {
+            key: "A",
+            text: "Verdadero: cualquier rostro con piel uniforme demuestra de inmediato que la imagen fue creada por IA.",
+            correct: false
+          },
+          {
+            key: "B",
+            text: "Falso: un solo rasgo no basta; es necesario analizar la textura, la iluminación y la coherencia general de toda la escena.",
+            correct: true
+          }
+        ],
+        explanation: "La lámina 1 corresponde a «Madre migrante» (1936), una célebre fotografía real de Dorothea Lange. La observación crítica exige evaluar múltiples indicios en conjunto y no juzgar una imagen por un único rasgo aislado.",
+        reasonId: null
+      },
+      {
+        num: 2,
+        isAI: true,
+        imageSide: "left",
+        title: "Lámina 2",
+        subtitle: "Ave zancuda al atardecer · Luz y sombra proyectada",
+        authorWork: null,
+        candidateUrls: [
+          "AveREflejoGeometrico_7.jpg",
+          "AveREflejoGeometrico.webp",
+          "https://lh3.googleusercontent.com/d/1o36xOtMgkx4NsbWdxhaWxtIn4WXt2jWR=w1600",
+          "https://drive.google.com/thumbnail?id=1o36xOtMgkx4NsbWdxhaWxtIn4WXt2jWR&sz=w1600",
+          "https://drive.google.com/uc?export=view&id=1o36xOtMgkx4NsbWdxhaWxtIn4WXt2jWR"
+        ],
+        alt: "Ave zancuda al atardecer generada por IA con una sombra geométrica rígida apuntando hacia el sol",
+        leadIn: "Observa la dirección de la luz y las sombras sobre el agua.",
+        question: "¿La sombra oscura proyectada por el ave coincide con la posición del sol en la escena?",
+        options: [
+          {
+            key: "A",
+            text: "No: la sombra apunta hacia el propio sol y dibuja una figura geométrica rígida propia de una imagen generada por IA.",
+            correct: true
+          },
+          {
+            key: "B",
+            text: "Sí: la sombra proyectada respeta exactamente la dirección natural de los rayos solares al atardecer.",
+            correct: false
+          }
+        ],
+        explanation: "La lámina 2 fue generada por IA. Aunque el aspecto general parece fotográfico, el sol está arriba a la izquierda y, sin embargo, una sombra triangular geométrica se proyecta directamente hacia el propio sol, contradiciendo las leyes físicas de la luz.",
+        reasonId: "sombra_hacia_sol"
+      },
+      {
+        num: 3,
+        isAI: false,
+        imageSide: "right",
+        title: "Lámina 3",
+        subtitle: "Berenice Abbott · «Edificio Flatiron, Nueva York» (1938)",
+        authorWork: "«Edificio Flatiron, Nueva York» (1938), Berenice Abbott",
+        candidateUrls: [
+          "https://upload.wikimedia.org/wikipedia/commons/7/7c/Flatiron_Berenice_abbott_1938.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Flatiron_Berenice_abbott_1938.jpg/1024px-Flatiron_Berenice_abbott_1938.jpg"
+        ],
+        alt: "Fotografía arquitectónica en blanco y negro del Edificio Flatiron en Nueva York tomada por Berenice Abbott en 1938",
+        leadIn: "Observa la arquitectura histórica y el entorno urbano de esta escena.",
+        question: "¿Mantiene una perspectiva, proporciones y sombras coherentes con una fotografía real?",
+        options: [
+          {
+            key: "A",
+            text: "Sí: es una fotografía real que conserva geometría, perspectiva y proporciones arquitectónicas coherentes.",
+            correct: true
+          },
+          {
+            key: "B",
+            text: "No: presenta muros curvados y ventanas deformadas típicos de una síntesis por IA.",
+            correct: false
+          }
+        ],
+        explanation: "La lámina 3 es una fotografía real tomada por Berenice Abbott en 1938 en la intersección de la Quinta Avenida, Broadway y la calle 23 Este en Nueva York. Muestra el célebre edificio Flatiron con líneas estructurales rectas y perspectiva completamente natural.",
+        reasonId: null
+      },
+      {
+        num: 4,
+        isAI: true,
+        imageSide: "left",
+        title: "Lámina 4",
+        subtitle: "Pato junto al estanque · Reflejo en el agua",
+        authorWork: null,
+        candidateUrls: [
+          "ReflejoAguaAve_7.jpg",
+          "ReflejoAguaAve.webp",
+          "https://lh3.googleusercontent.com/d/1ZvBn6XwT8cavG66WwLhl1V3hPk9VR7lz=w1600",
+          "https://drive.google.com/thumbnail?id=1ZvBn6XwT8cavG66WwLhl1V3hPk9VR7lz&sz=w1600",
+          "https://drive.google.com/uc?export=view&id=1ZvBn6XwT8cavG66WwLhl1V3hPk9VR7lz"
+        ],
+        alt: "Pato en un estanque generado por IA con el pico cerrado arriba y el pico abierto en el reflejo",
+        leadIn: "Observa con atención el ave y su reflejo en el estanque.",
+        question: "¿Las inconsistencias entre las fuentes de luz, las sombras y los reflejos en el agua indican que esta imagen fue generada por IA?",
+        options: [
+          {
+            key: "A",
+            text: "Sí: el reflejo en el agua muestra el pico abierto y una postura del ala incompatible con el ave real.",
+            correct: true
+          },
+          {
+            key: "B",
+            text: "No: el reflejo del agua reproduce fielmente cada detalle del ave tal como ocurre en una fotografía real.",
+            correct: false
+          }
+        ],
+        explanation: "La lámina 4 fue generada por IA. Mientras el pato de arriba tiene el pico amarillo cerrado, su reflejo en el agua aparece con el pico abierto y con una perspectiva invertida del ala.",
+        reasonId: "reflejo_pico_abierto"
+      },
+      {
+        num: 5,
+        isAI: true,
+        imageSide: "left",
+        title: "Lámina 5",
+        subtitle: "Estación ferroviaria al atardecer · Arquitectura y vías",
+        authorWork: null,
+        candidateUrls: [
+          "VíasTRen_7.jpg",
+          "VíasTRen.webp",
+          "https://lh3.googleusercontent.com/d/1E0fykootx6tynIYr9El8ibo5r8-ZhkN9=w1600",
+          "https://drive.google.com/thumbnail?id=1E0fykootx6tynIYr9El8ibo5r8-ZhkN9&sz=w1600",
+          "https://drive.google.com/uc?export=view&id=1E0fykootx6tynIYr9El8ibo5r8-ZhkN9"
+        ],
+        alt: "Estación ferroviaria al atardecer generada por IA con muros curvados, ventanas irregulares y riel en S",
+        leadIn: "Analiza las deformaciones arquitectónicas, la irregularidad de las ventanas y el trazado de las vías.",
+        question: "¿Qué diagnóstico corresponde a esta imagen?",
+        options: [
+          {
+            key: "A",
+            text: "Fotografía real: la estación y las vías presentan continuidad geométrica y trazado ferroviario normal.",
+            correct: false
+          },
+          {
+            key: "B",
+            text: "Generada por IA: presenta muros curvados, ventanas irregulares y rieles que se doblan sin lógica física.",
+            correct: true
+          }
+        ],
+        explanation: "La lámina 5 fue generada por IA. Al observar con detenimiento se advierte que el riel derecho se curva en una forma de «S» imposible para un tren, el muro superior del edificio se inclina de manera antinatural y las ventanas pierden uniformidad.",
+        reasonId: "edificio_curvo_via_s"
+      },
+      {
+        num: 6,
+        isAI: false,
+        imageSide: "right",
+        title: "Lámina 6",
+        subtitle: "Ansel Adams · «El río Snake, Wyoming» (1942)",
+        authorWork: "«El río Snake, Wyoming» (1942), Ansel Adams",
+        candidateUrls: [
+          "https://upload.wikimedia.org/wikipedia/commons/2/21/Adams_The_Tetons_and_the_Snake_River.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Adams_The_Tetons_and_the_Snake_River.jpg/1024px-Adams_The_Tetons_and_the_Snake_River.jpg"
+        ],
+        alt: "Fotografía de paisaje en blanco y negro de Ansel Adams en el río Snake, Wyoming, tomada en 1942",
+        leadIn: "Observa el curso del río, la iluminación sobre el agua y la escala del paisaje.",
+        question: "¿Corresponde a una fotografía real o a una creación sintética?",
+        options: [
+          {
+            key: "A",
+            text: "Fotografía real: conserva continuidad óptica natural en el reflejo del río y en toda la profundidad del paisaje.",
+            correct: true
+          },
+          {
+            key: "B",
+            text: "Generada por IA: el río cambia de dirección de manera artificial y carece de continuidad visual.",
+            correct: false
+          }
+        ],
+        explanation: "La lámina 6 es una fotografía real capturada por Ansel Adams en 1942 en el río Snake, Wyoming. La luz del cielo se refleja de manera coherente en el agua y los planos de profundidad mantienen una escala natural.",
+        reasonId: null
+      }
+    ];
+
+    const CAUSAL_OPTIONS = [
+      {
+        id: "sombra_hacia_sol",
+        text: "La sombra sobre el agua dibuja una figura geométrica rígida que apunta directamente hacia el sol."
+      },
+      {
+        id: "reflejo_pico_abierto",
+        text: "El pato tiene el pico amarillo cerrado arriba, pero su reflejo en el agua muestra el pico abierto y una postura incompatible del ala."
+      },
+      {
+        id: "edificio_curvo_via_s",
+        text: "El riel derecho se curva en una forma de «S» imposible para un tren, el muro del edificio se inclina y las ventanas son irregulares."
+      },
+      {
+        id: "distractor_lange",
+        text: "Apariencia de piel uniforme en el retrato documental en blanco y negro."
+      },
+      {
+        id: "distractor_abbott",
+        text: "Muros curvados y ventanas deformadas en la fachada del edificio Flatiron."
+      }
+    ];
+
+    // Precarga en segundo plano las fotografías reales y enlaces de Drive sobre el respaldo fotorrealista
+    function preloadAuthenticImagesInBackground() {
+      LAMINAS_DATA.forEach(lam => {
+        if (customDataUrls[lam.num]) {
+          resolvedBestUrl[lam.num] = customDataUrls[lam.num];
+          return;
+        }
+        const urls = lam.candidateUrls || [];
+        let idx = 0;
+
+        function tryNext() {
+          if (idx >= urls.length) return;
+          const candidate = urls[idx++];
+          const probe = new Image();
+          probe.onload = () => {
+            if (probe.naturalWidth > 60) {
+              resolvedBestUrl[lam.num] = candidate;
+              const thumb = document.getElementById(`thumb-img-${lam.num}`);
+              if (thumb) thumb.src = candidate;
+              const main = document.getElementById(`main-img-${lam.num}`);
+              if (main) main.src = candidate;
+            } else {
+              tryNext();
+            }
+          };
+          probe.onerror = () => tryNext();
+          probe.src = candidate;
+        }
+
+        tryNext();
+      });
+    }
+
+    function getActiveSrcForLamina(num) {
+      const n = Number(num);
+      if (customDataUrls[n]) return customDataUrls[n];
+      if (resolvedBestUrl[n]) return resolvedBestUrl[n];
+      return buildPhotorealisticFallbackDataUrl(n);
+    }
+
+    window.handleImgFallback = function (imgEl, num) {
+      imgEl.onerror = null;
+      imgEl.src = buildPhotorealisticFallbackDataUrl(Number(num));
+    };
+
+    // Carga local, arrastrar, pegar y exportación autónoma
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleSingleUpload = async function (num, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const dataUrl = await readFileAsDataUrl(file);
+      await saveCustomImageToDb(num, dataUrl);
+      document.getElementById("storage-status-badge").textContent = `Lámina ${num} actualizada`;
+      renderCurrentScreen(false);
+    };
+
+    window.handleSmartBatchUpload = async function (fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      const fallbackSlots = [2, 4, 5];
+      let slotIdx = 0;
+      let loadedCount = 0;
+
+      for (const file of files) {
+        const name = file.name.toLowerCase();
+        let targetNum = null;
+        if (name.includes("reflejoagua") || name.includes("pato") || name.includes("4")) {
+          targetNum = 4;
+        } else if (name.includes("ave") || name.includes("geometrico") || name.includes("2")) {
+          targetNum = 2;
+        } else if (name.includes("tren") || name.includes("via") || name.includes("vía") || name.includes("5")) {
+          targetNum = 5;
+        } else if (slotIdx < fallbackSlots.length) {
+          targetNum = fallbackSlots[slotIdx++];
+        }
+        if (targetNum) {
+          const dataUrl = await readFileAsDataUrl(file);
+          await saveCustomImageToDb(targetNum, dataUrl);
+          loadedCount++;
+        }
+      }
+
+      if (loadedCount > 0) {
+        document.getElementById("storage-status-badge").textContent = `${loadedCount} imágenes cargadas en IndexedDB`;
+        renderCurrentScreen(false);
+      }
+    };
+
+    window.exportStandaloneHtml = async function () {
+      const badge = document.getElementById("storage-status-badge");
+      badge.textContent = "Empaquetando imágenes...";
+
+      const embeddedMap = { ...customDataUrls };
+      for (const lam of LAMINAS_DATA) {
+        if (embeddedMap[lam.num]) continue;
+        try {
+          const src = getActiveSrcForLamina(lam.num);
+          if (src && src.startsWith("data:")) {
+            embeddedMap[lam.num] = src;
+          } else if (src) {
+            const resp = await fetch(src, { mode: "cors" });
+            if (resp.ok) {
+              const blob = await resp.blob();
+              embeddedMap[lam.num] = await readFileAsDataUrl(blob);
+            } else {
+              embeddedMap[lam.num] = buildPhotorealisticFallbackDataUrl(lam.num);
+            }
+          }
+        } catch (e) {
+          embeddedMap[lam.num] = buildPhotorealisticFallbackDataUrl(lam.num);
+        }
+      }
+
+      let rawHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      rawHtml = rawHtml.replace(
+        "const customDataUrls = {};",
+        `const customDataUrls = ${JSON.stringify(embeddedMap)};`
+      );
+
+      const blobOut = new Blob([rawHtml], { type: "text/html;charset=utf-8" });
+      const urlOut = URL.createObjectURL(blobOut);
+      const link = document.createElement("a");
+      link.href = urlOut;
+      link.download = "ia_o_realidad_dilema_visual_autonomo.html";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(urlOut), 2000);
+      badge.textContent = "HTML autónomo descargado";
+    };
+
+    // =========================================================================
+    // 2. EFECTOS SONOROS WEB AUDIO API (ACIERTO, ERROR Y FANFARRIA)
+    // =========================================================================
+    let sharedAudioCtx = null;
+
+    function getAudioContext() {
+      if (!sharedAudioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) sharedAudioCtx = new Ctx();
+      }
+      if (sharedAudioCtx && sharedAudioCtx.state === "suspended") {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function playFeedbackSound(type) {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === "victory") {
+          const fanfare = [
+            { f: 523.25, t: 0.00, d: 0.16, g: 0.14 },
+            { f: 659.25, t: 0.12, d: 0.16, g: 0.14 },
+            { f: 783.99, t: 0.24, d: 0.18, g: 0.15 },
+            { f: 1046.5, t: 0.38, d: 0.32, g: 0.17 },
+            { f: 783.99, t: 0.56, d: 0.16, g: 0.14 },
+            { f: 1046.5, t: 0.72, d: 0.76, g: 0.18 }
+          ];
+          fanfare.forEach(n => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(n.f, now + n.t);
+            gain.gain.setValueAtTime(0.0001, now + n.t);
+            gain.gain.exponentialRampToValueAtTime(n.g, now + n.t + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + n.t);
+            osc.stop(now + n.t + n.d + 0.03);
+          });
+        } else if (type === "success") {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.075);
+            gain.gain.exponentialRampToValueAtTime(0.13, now + idx * 0.075 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.42);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.075);
+            osc.stop(now + idx * 0.075 + 0.45);
+          });
+        } else {
+          [233.08, 185.00].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.34);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.36);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. PAPEL PICADO MULTICOLOR EN <CANVAS> A PANTALLA COMPLETA
+    // =========================================================================
+    const confettiState = { running: false, animId: null, particles: [] };
+
+    window.launchConfettiCelebration = function () {
+      const canvas = document.getElementById("confetti-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.style.display = "block";
+
+      const palette = ["#e6007e", "#f59e0b", "#10b981", "#004c97", "#ffe066", "#8b5cf6", "#fb7185"];
+      confettiState.particles = Array.from({ length: 170 }, (_, i) => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.85,
+        w: 7 + Math.random() * 8,
+        h: 11 + Math.random() * 10,
+        vx: (Math.random() - 0.5) * 3.6,
+        vy: 2.3 + Math.random() * 4.1,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.18,
+        wobble: Math.random() * Math.PI * 2,
+        color: palette[i % palette.length],
+        circle: i % 3 === 0
+      }));
+
+      if (confettiState.animId) cancelAnimationFrame(confettiState.animId);
+      confettiState.running = true;
+
+      function frame() {
+        if (!confettiState.running) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let activeCount = 0;
+
+        for (const p of confettiState.particles) {
+          p.wobble += 0.06;
+          p.x += p.vx + Math.sin(p.wobble) * 1.1;
+          p.y += p.vy;
+          p.angle += p.spin;
+
+          if (p.y < canvas.height + 30) {
+            activeCount++;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle);
+            ctx.fillStyle = p.color;
+            if (p.circle) {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.w * 0.5, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+            }
+            ctx.restore();
+          }
+        }
+
+        if (activeCount > 0) {
+          confettiState.animId = requestAnimationFrame(frame);
+        } else {
+          stopConfettiCelebration();
+        }
+      }
+
+      confettiState.animId = requestAnimationFrame(frame);
+    };
+
+    function stopConfettiCelebration() {
+      confettiState.running = false;
+      if (confettiState.animId) {
+        cancelAnimationFrame(confettiState.animId);
+        confettiState.animId = null;
+      }
+      const canvas = document.getElementById("confetti-canvas");
+      if (canvas) canvas.style.display = "none";
+    }
+
+    // =========================================================================
+    // 4. VISOR DE LUPA ACCESIBLE A PANTALLA COMPLETA (z-index: 9999)
+    // =========================================================================
+    const loupeState = {
+      open: false,
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      dragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      lensEnabled: true,
+      lastOpener: null
+    };
+
+    const loupeModal = document.getElementById("fullscreen-loupe-modal");
+    const loupeViewport = document.getElementById("loupe-viewport");
+    const loupeTargetImg = document.getElementById("loupe-target-img");
+    const precisionLoupe = document.getElementById("precision-loupe");
+    const loupeStatusReadout = document.getElementById("loupe-status-readout");
+    const btnTogglePrecisionLens = document.getElementById("btn-toggle-precision-lens");
+
+    function applyLoupeTransform() {
+      loupeTargetImg.style.transform = `translate(${loupeState.panX}px, ${loupeState.panY}px) scale(${loupeState.zoom})`;
+      loupeStatusReadout.textContent = `Ampliación: ${Math.round(loupeState.zoom * 100)} %`;
+
+      document.querySelectorAll(".zoom-preset-btn").forEach(btn => {
+        const z = parseFloat(btn.dataset.zoom);
+        btn.classList.toggle("is-active", Math.abs(z - loupeState.zoom) < 0.01);
+      });
+    }
+
+    function setLoupeZoom(val) {
+      loupeState.zoom = Math.max(1, Math.min(3.5, val));
+      if (loupeState.zoom === 1) {
+        loupeState.panX = 0;
+        loupeState.panY = 0;
+      }
+      applyLoupeTransform();
+    }
+
+    function togglePrecisionLens() {
+      loupeState.lensEnabled = !loupeState.lensEnabled;
+      btnTogglePrecisionLens.setAttribute("aria-pressed", String(loupeState.lensEnabled));
+      btnTogglePrecisionLens.textContent = `🔎 Lente circular [C]: ${loupeState.lensEnabled ? "activada" : "desactivada"}`;
+      if (!loupeState.lensEnabled) precisionLoupe.style.display = "none";
+    }
+
+    window.openFullscreenLoupe = function (num) {
+      const lam = LAMINAS_DATA.find(l => l.num === Number(num));
+      if (!lam) return;
+
+      loupeState.lastOpener = document.activeElement;
+      loupeState.open = true;
+      loupeState.zoom = 1;
+      loupeState.panX = 0;
+      loupeState.panY = 0;
+
+      const src = getActiveSrcForLamina(lam.num);
+      document.getElementById("loupe-modal-badge").textContent = lam.title;
+      document.getElementById("loupe-modal-title").textContent = lam.subtitle;
+      loupeTargetImg.onerror = function () {
+        handleImgFallback(loupeTargetImg, lam.num);
+        precisionLoupe.style.backgroundImage = `url("${loupeTargetImg.src}")`;
+      };
+      loupeTargetImg.src = src;
+      loupeTargetImg.alt = lam.alt;
+      precisionLoupe.style.backgroundImage = `url("${src}")`;
+
+      applyLoupeTransform();
+      loupeModal.classList.remove("hidden");
+      document.getElementById("btn-close-loupe-modal").focus();
+    };
+
+    window.closeFullscreenLoupe = function () {
+      if (!loupeState.open) return;
+      loupeState.open = false;
+      loupeState.dragging = false;
+      precisionLoupe.style.display = "none";
+      loupeModal.classList.add("hidden");
+
+      const firstOpt = document.querySelector(".option-card:not([disabled])");
+      if (firstOpt) {
+        firstOpt.focus();
+      } else if (loupeState.lastOpener && typeof loupeState.lastOpener.focus === "function") {
+        loupeState.lastOpener.focus();
+      }
+    };
+
+    document.querySelectorAll(".zoom-preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => setLoupeZoom(parseFloat(btn.dataset.zoom)));
+    });
+    btnTogglePrecisionLens.addEventListener("click", togglePrecisionLens);
+    document.getElementById("btn-close-loupe-modal").addEventListener("click", closeFullscreenLoupe);
+
+    loupeViewport.addEventListener("pointerdown", (e) => {
+      if (loupeState.zoom > 1) {
+        loupeState.dragging = true;
+        loupeState.dragStartX = e.clientX - loupeState.panX;
+        loupeState.dragStartY = e.clientY - loupeState.panY;
+        precisionLoupe.style.display = "none";
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!loupeState.open) return;
+      if (loupeState.dragging) {
+        loupeState.panX = e.clientX - loupeState.dragStartX;
+        loupeState.panY = e.clientY - loupeState.dragStartY;
+        applyLoupeTransform();
+        return;
+      }
+      if (!loupeState.lensEnabled) {
+        precisionLoupe.style.display = "none";
+        return;
+      }
+      const rect = loupeTargetImg.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+        precisionLoupe.style.display = "none";
+        return;
+      }
+      const radius = 115;
+      const factor = 2.7;
+      const rx = e.clientX - rect.left;
+      const ry = e.clientY - rect.top;
+      precisionLoupe.style.display = "block";
+      precisionLoupe.style.left = `${e.clientX - radius}px`;
+      precisionLoupe.style.top = `${e.clientY - radius}px`;
+      precisionLoupe.style.backgroundSize = `${rect.width * factor}px ${rect.height * factor}px`;
+      precisionLoupe.style.backgroundPosition = `${-(rx * factor - radius)}px ${-(ry * factor - radius)}px`;
+    });
+
+    window.addEventListener("pointerup", () => {
+      loupeState.dragging = false;
+    });
+
+    loupeViewport.addEventListener("wheel", (e) => {
+      if (!loupeState.open) return;
+      e.preventDefault();
+      setLoupeZoom(loupeState.zoom + (e.deltaY < 0 ? 0.5 : -0.5));
+    }, { passive: false });
+
+    // =========================================================================
+    // 5. MOTOR DE VOZ FEMENINA RIOPLATENSE CON SINCRONIZACIÓN EXACTA,
+    //    PAUSA PROLONGADA ANTES DE LA ÚLTIMA PALABRA E INGLÉS NATIVO
+    // =========================================================================
+    const ttsState = {
+      muted: true,
+      voices: [],
+      selectedVoiceURI: "",
+      rate: 1.0,
+      pitch: 1.05,
+      speaking: false,
+      words: [],
+      activeWordIndex: -1,
+      segmentTimer: null,
+      wordTimer: null,
+      runToken: 0,
+      currentScopeEl: null
+    };
+
+    const FEMALE_REGEX = /elena|sabina|camila|sof[ií]a|luc[ií]a|laura|mar[ií]a|paula|carolina|ximena|m[oó]nica|paloma|elvira|helena|female|mujer|natural/i;
+    const MALE_REGEX = /tom[aá]s|mateo|jorge|pablo|diego|carlos|[aá]lvaro|ra[uú]l|enrique|male|hombre/i;
+
+    // Términos en inglés que deben pronunciarse en inglés nativo (sin yeísmo rioplatense)
+    const ENGLISH_WORDS_MAP = {
+      "wyoming": { en: "Wyoming", phoneticEs: "Uaióming" },
+      "flatiron": { en: "Flatiron", phoneticEs: "Flátairon" },
+      "snake": { en: "Snake", phoneticEs: "Snéik" }
+    };
+
+    function getEnglishTermInfo(rawWord) {
+      const cleaned = rawWord.toLowerCase().replace(/^[¿¡"«(]+|[.,;:!?»")]+$/g, "");
+      return ENGLISH_WORDS_MAP[cleaned] || null;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function tokenizeWords(text, segGroup = "") {
+      const attr = segGroup ? ` data-tts-group="${escapeHtml(segGroup)}"` : "";
+      return String(text)
+        .split(/(\s+)/)
+        .map(part => {
+          if (!part) return "";
+          if (/^\s+$/.test(part)) return part;
+          return `<span class="tts-word"${attr}>${escapeHtml(part)}</span>`;
+        })
+        .join("");
+    }
+
+    document.getElementById("voice-preview-sentence").innerHTML =
+      tokenizeWords("Contesta la pregunta:", "cue") + " " +
+      tokenizeWords("¿El río Snake en Wyoming es una fotografía real o fue generada por IA?", "question");
+
+    function pickRioplatenseFemaleVoice(voices) {
+      if (!voices || !voices.length) return null;
+      const isAr = v => /es[-_]AR/i.test(v.lang || "") || /argentin/i.test(v.name || "");
+      const isUy = v => /es[-_]UY/i.test(v.lang || "") || /uruguay/i.test(v.name || "");
+      const isEs = v => /^es\b/i.test(v.lang || "");
+
+      for (const group of [voices.filter(isAr), voices.filter(isUy), voices.filter(isEs)]) {
+        const fem = group.find(v => FEMALE_REGEX.test(v.name) && !MALE_REGEX.test(v.name));
+        if (fem) return fem;
+        const nonMale = group.find(v => !MALE_REGEX.test(v.name));
+        if (nonMale) return nonMale;
+        if (group.length) return group[0];
+      }
+      return voices[0];
+    }
+
+    function pickEnglishVoice(voices) {
+      if (!voices || !voices.length) return null;
+      const enUs = voices.filter(v => /en[-_]US/i.test(v.lang || ""));
+      const enAny = voices.filter(v => /^en\b/i.test(v.lang || ""));
+      for (const group of [enUs, enAny]) {
+        const fem = group.find(v => /jenny|aria|samantha|victoria|zira|female|natural/i.test(v.name || ""));
+        if (fem) return fem;
+        if (group.length) return group[0];
+      }
+      return null;
+    }
+
+    function populateBrowserVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const all = window.speechSynthesis.getVoices();
+      if (!all.length) return;
+      ttsState.voices = all;
+
+      if (!ttsState.selectedVoiceURI) {
+        const chosen = pickRioplatenseFemaleVoice(all);
+        if (chosen) ttsState.selectedVoiceURI = chosen.voiceURI;
+      }
+
+      const filterMode = document.getElementById("sel-voice-filter").value;
+      let list = all;
+      if (filterMode === "rioplatense_female") {
+        list = all.filter(v => (/es[-_](AR|UY)/i.test(v.lang || "") || /argentin|uruguay/i.test(v.name || "")) && !MALE_REGEX.test(v.name || ""));
+        if (!list.length) list = all.filter(v => /^es\b/i.test(v.lang || "") && !MALE_REGEX.test(v.name || ""));
+      } else if (filterMode === "spanish_all") {
+        list = all.filter(v => /^es\b/i.test(v.lang || ""));
+      }
+      if (!list.length) list = all;
+
+      const sel = document.getElementById("sel-browser-voice");
+      sel.innerHTML = "";
+      list.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} [${v.lang}]`;
+        sel.appendChild(opt);
+      });
+
+      if (list.some(v => v.voiceURI === ttsState.selectedVoiceURI)) {
+        sel.value = ttsState.selectedVoiceURI;
+      } else if (list.length) {
+        sel.value = list[0].voiceURI;
+      }
+
+      updateVoiceSummary();
+    }
+
+    function updateVoiceSummary() {
+      const v = ttsState.voices.find(item => item.voiceURI === ttsState.selectedVoiceURI);
+      const label = v ? `${v.name} (${v.lang})` : "femenina rioplatense predeterminada (es-AR)";
+      document.getElementById("active-voice-summary").textContent =
+        `Voz activa: ${label} · Estado: ${ttsState.muted ? "silenciada" : "lectura automática activa"}`;
+    }
+
+    function updateMuteButtonsUI() {
+      const btn = document.getElementById("btn-master-mute");
+      const icon = document.getElementById("master-mute-icon");
+      const lbl = document.getElementById("master-mute-label");
+      btn.setAttribute("aria-pressed", String(!ttsState.muted));
+
+      if (ttsState.muted) {
+        icon.textContent = "🔇";
+        lbl.textContent = "Lectura silenciada";
+        btn.classList.remove("pill-btn--voice-active");
+      } else {
+        icon.textContent = "🔊";
+        lbl.textContent = "Silenciar voz";
+        btn.classList.add("pill-btn--voice-active");
+      }
+      updateVoiceSummary();
+    }
+
+    window.setMutedState = function (muted, speakNow = false) {
+      ttsState.muted = Boolean(muted);
+      if (ttsState.muted) {
+        stopTTS(true);
+      }
+      updateMuteButtonsUI();
+
+      if (!ttsState.muted && speakNow) {
+        const scope = ttsState.currentScopeEl || document.getElementById("slide-surface");
+        speakContainer(scope, false);
+      }
+    };
+
+    function indexWordsInContainer(containerEl) {
+      const root = containerEl || document.getElementById("slide-surface");
+      const nodes = Array.from(root.querySelectorAll(".tts-word")).filter(
+        el => el.offsetParent !== null && el.textContent.trim().length > 0
+      );
+      const list = nodes.map((el, idx) => {
+        el.classList.remove("active-word", "spoken");
+        return {
+          el,
+          text: el.textContent.trim(),
+          group: el.dataset.ttsGroup || "",
+          index: idx
+        };
+      });
+      ttsState.words = list;
+      ttsState.activeWordIndex = -1;
+      return list;
+    }
+
+    function highlightWordAt(idx) {
+      if (idx < 0 || idx >= ttsState.words.length || ttsState.activeWordIndex === idx) return;
+      ttsState.words.forEach((w, i) => {
+        if (i < idx) {
+          w.el.classList.remove("active-word");
+          w.el.classList.add("spoken");
+        } else if (i === idx) {
+          w.el.classList.add("active-word");
+          w.el.classList.remove("spoken");
+        } else {
+          w.el.classList.remove("active-word", "spoken");
+        }
+      });
+      ttsState.activeWordIndex = idx;
+    }
+
+    function stopTTS(clearHighlights = true) {
+      ttsState.runToken++;
+      if (ttsState.segmentTimer) clearTimeout(ttsState.segmentTimer);
+      if (ttsState.wordTimer) clearTimeout(ttsState.wordTimer);
+      ttsState.segmentTimer = null;
+      ttsState.wordTimer = null;
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      ttsState.speaking = false;
+      document.getElementById("read-all-label").textContent = "Leer pantalla";
+      if (clearHighlights) {
+        ttsState.words.forEach(w => w.el.classList.remove("active-word", "spoken"));
+        ttsState.activeWordIndex = -1;
+      }
+    }
+
+    // Divide una pregunta completa en: cuerpo de pregunta + pausa prolongada (420 ms) + última palabra con entonación interrogativa ascendente
+    function emitQuestionWithFinalWordPause(segments, qWords, pauseBeforeStartMs) {
+      if (!qWords.length) return;
+      if (qWords.length === 1) {
+        segments.push({
+          words: qWords,
+          mode: "question_tail",
+          pauseBeforeMs: segments.length === 0 ? 0 : pauseBeforeStartMs
+        });
+        return;
+      }
+      const bodyWords = qWords.slice(0, -1);
+      const lastWord = qWords[qWords.length - 1];
+
+      segments.push({
+        words: bodyWords,
+        mode: "question_body",
+        pauseBeforeMs: segments.length === 0 ? 0 : pauseBeforeStartMs
+      });
+
+      // Pausa prolongada de 420 ms justo antes de la última palabra para darle tono inequívoco de interrogación
+      segments.push({
+        words: [lastWord],
+        mode: "question_tail",
+        pauseBeforeMs: 420
+      });
+    }
+
+    // Construye segmentos prosódicos con soporte de pausas, cierre interrogativo y cambio de idioma para términos en inglés
+    function buildProsodicSegments(words) {
+      const rawSegments = [];
+      let current = [];
+      let currentGroup = "";
+      let inQuestion = false;
+      let nextPauseMs = 0;
+
+      function flushCurrent(mode, pauseAfterMs) {
+        if (!current.length) return;
+        if (mode === "question") {
+          emitQuestionWithFinalWordPause(rawSegments, current, nextPauseMs);
+        } else {
+          rawSegments.push({
+            words: current,
+            mode,
+            pauseBeforeMs: rawSegments.length === 0 ? 0 : nextPauseMs
+          });
+        }
+        current = [];
+        currentGroup = "";
+        nextPauseMs = pauseAfterMs;
+      }
+
+      words.forEach((w, idx) => {
+        const entry = { ...w, globalIdx: idx };
+
+        if (w.group === "cue" && currentGroup !== "cue") {
+          flushCurrent(inQuestion ? "question" : "normal", 550);
+          currentGroup = "cue";
+          current.push(entry);
+          return;
+        }
+        if (currentGroup === "cue") {
+          if (w.group === "cue") {
+            current.push(entry);
+            return;
+          } else {
+            flushCurrent("cue", 300);
+          }
+        }
+
+        if (w.text.startsWith("¿")) {
+          if (current.length > 0) {
+            flushCurrent(inQuestion ? "question" : "normal", 450);
+          }
+          inQuestion = true;
+          currentGroup = "question";
+          current.push(entry);
+          return;
+        }
+
+        if (inQuestion) {
+          current.push(entry);
+          if (w.text.endsWith("?")) {
+            flushCurrent("question", 340);
+            inQuestion = false;
+          }
+          return;
+        }
+
+        current.push(entry);
+        if (/[.!]$/.test(w.text)) {
+          flushCurrent("normal", 260);
+        } else if (/[,;:]$/.test(w.text) && current.length >= 6) {
+          flushCurrent("normal", 160);
+        }
+      });
+
+      flushCurrent(inQuestion ? "question" : "normal", 220);
+
+      // Subdivide cualquier segmento que contenga palabras en inglés ("Wyoming", "Flatiron", "Snake")
+      // para pronunciarlas con voz en inglés nativa sin perder la sincronización
+      const finalSegments = [];
+      rawSegments.forEach(seg => {
+        let buffer = [];
+        let pendingPause = seg.pauseBeforeMs;
+
+        seg.words.forEach(w => {
+          const enInfo = getEnglishTermInfo(w.text);
+          if (enInfo) {
+            if (buffer.length > 0) {
+              finalSegments.push({
+                words: buffer,
+                mode: seg.mode,
+                pauseBeforeMs: pendingPause,
+                isEnglish: false
+              });
+              buffer = [];
+              pendingPause = 40;
+            }
+            finalSegments.push({
+              words: [w],
+              mode: seg.mode,
+              pauseBeforeMs: pendingPause,
+              isEnglish: true,
+              enInfo
+            });
+            pendingPause = 45;
+          } else {
+            buffer.push(w);
+          }
+        });
+
+        if (buffer.length > 0) {
+          finalSegments.push({
+            words: buffer,
+            mode: seg.mode,
+            pauseBeforeMs: pendingPause,
+            isEnglish: false
+          });
+        }
+      });
+
+      return finalSegments;
+    }
+
+    function buildSpokenMapping(seg) {
+      if (seg.isEnglish && seg.enInfo) {
+        const w = seg.words[0];
+        const hasEnVoice = Boolean(pickEnglishVoice(ttsState.voices));
+        const wordText = hasEnVoice ? seg.enInfo.en : seg.enInfo.phoneticEs;
+        const spokenText = seg.mode === "question_tail" ? `¿${wordText}?` : wordText;
+        return {
+          spokenText,
+          ranges: [{ start: 0, end: spokenText.length, globalIdx: w.globalIdx }],
+          useEnglishVoice: hasEnVoice
+        };
+      }
+
+      let spokenText = "";
+      const ranges = [];
+      seg.words.forEach((w, i) => {
+        if (i > 0) spokenText += " ";
+        const start = spokenText.length;
+        let spokenWord = w.text.replace(/\bIA\b/g, "inteligencia artificial");
+        if (seg.mode === "question_tail" && !spokenWord.startsWith("¿")) {
+          spokenWord = `¿${spokenWord}`;
+        }
+        spokenText += spokenWord;
+        const end = spokenText.length;
+        ranges.push({ start, end, globalIdx: w.globalIdx });
+      });
+
+      return { spokenText, ranges, useEnglishVoice: false };
+    }
+
+    function speakContainer(containerEl, forceUnmute = false) {
+      if (forceUnmute && ttsState.muted) {
+        setMutedState(false, false);
+      }
+      stopTTS(true);
+
+      const target = containerEl || document.getElementById("slide-surface");
+      const words = indexWordsInContainer(target);
+      if (!words.length || ttsState.muted) return;
+
+      const token = ++ttsState.runToken;
+      ttsState.speaking = true;
+      document.getElementById("read-all-label").textContent = "Detener lectura";
+
+      const segments = buildProsodicSegments(words);
+      const chosenEsVoice = ttsState.voices.find(v => v.voiceURI === ttsState.selectedVoiceURI)
+        || pickRioplatenseFemaleVoice(ttsState.voices);
+      const chosenEnVoice = pickEnglishVoice(ttsState.voices);
+
+      function playSegment(segIdx) {
+        if (token !== ttsState.runToken || ttsState.muted) return;
+        if (segIdx >= segments.length) {
+          ttsState.words.forEach(w => {
+            w.el.classList.remove("active-word");
+            w.el.classList.add("spoken");
+          });
+          ttsState.speaking = false;
+          document.getElementById("read-all-label").textContent = "Leer pantalla";
+          return;
+        }
+
+        const seg = segments[segIdx];
+        const delayBefore = seg.pauseBeforeMs || 0;
+
+        ttsState.segmentTimer = setTimeout(() => {
+          if (token !== ttsState.runToken || ttsState.muted) return;
+
+          const { spokenText, ranges, useEnglishVoice } = buildSpokenMapping(seg);
+          let boundaryActive = false;
+          let fallbackIdx = 0;
+
+          let effectiveRate = ttsState.rate;
+          let effectivePitch = ttsState.pitch;
+          if (seg.mode === "question_body") {
+            effectiveRate = Math.max(0.7, ttsState.rate * 0.93);
+            effectivePitch = Math.min(1.3, ttsState.pitch + 0.08);
+          } else if (seg.mode === "question_tail") {
+            effectiveRate = Math.max(0.68, ttsState.rate * 0.85);
+            effectivePitch = Math.min(1.35, ttsState.pitch + 0.22);
+          }
+
+          function runFallbackClock() {
+            if (token !== ttsState.runToken || ttsState.muted || boundaryActive) return;
+            if (fallbackIdx >= seg.words.length) return;
+            const item = seg.words[fallbackIdx];
+            highlightWordAt(item.globalIdx);
+
+            const spokenLen = item.text.replace(/\bIA\b/g, "inteligencia artificial").replace(/[.,;:!?¿¡()«»"]/g, "").length;
+            const ms = Math.max(175, (spokenLen * 64 + 105) / effectiveRate);
+            fallbackIdx++;
+            if (fallbackIdx < seg.words.length) {
+              ttsState.wordTimer = setTimeout(runFallbackClock, ms);
+            }
+          }
+
+          if (!("speechSynthesis" in window)) {
+            runFallbackClock();
+            const totalMs = seg.words.reduce((acc, w) => acc + Math.max(175, (w.text.length * 64 + 105) / effectiveRate), 0);
+            ttsState.segmentTimer = setTimeout(() => playSegment(segIdx + 1), totalMs);
+            return;
+          }
+
+          const utter = new SpeechSynthesisUtterance(spokenText);
+          utter.rate = effectiveRate;
+          utter.pitch = effectivePitch;
+
+          if (useEnglishVoice && chosenEnVoice) {
+            utter.voice = chosenEnVoice;
+            utter.lang = chosenEnVoice.lang || "en-US";
+          } else if (chosenEsVoice) {
+            utter.voice = chosenEsVoice;
+            utter.lang = chosenEsVoice.lang || "es-AR";
+          } else {
+            utter.lang = "es-AR";
+          }
+
+          // Sincronización exacta: solo ilumina cuando el sintetizador inicia realmente (onstart)
+          utter.onstart = () => {
+            if (token !== ttsState.runToken || ttsState.muted) return;
+            if (seg.words.length === 1) {
+              highlightWordAt(seg.words[0].globalIdx);
+            } else {
+              ttsState.wordTimer = setTimeout(() => {
+                if (!boundaryActive && token === ttsState.runToken && !ttsState.muted) {
+                  runFallbackClock();
+                }
+              }, 65);
+            }
+          };
+
+          utter.onboundary = (event) => {
+            if (token !== ttsState.runToken || ttsState.muted) return;
+            if (typeof event.charIndex === "number") {
+              boundaryActive = true;
+              if (ttsState.wordTimer) {
+                clearTimeout(ttsState.wordTimer);
+                ttsState.wordTimer = null;
+              }
+              const c = event.charIndex;
+              let matched = ranges.find(r => c >= r.start && c <= r.end);
+              if (!matched) {
+                for (let i = ranges.length - 1; i >= 0; i--) {
+                  if (c >= ranges[i].start) {
+                    matched = ranges[i];
+                    break;
+                  }
+                }
+              }
+              if (matched) highlightWordAt(matched.globalIdx);
+            }
+          };
+
+          utter.onend = () => {
+            if (ttsState.wordTimer) {
+              clearTimeout(ttsState.wordTimer);
+              ttsState.wordTimer = null;
+            }
+            if (token === ttsState.runToken && !ttsState.muted) {
+              seg.words.forEach(w => {
+                w.el.classList.remove("active-word");
+                w.el.classList.add("spoken");
+              });
+              playSegment(segIdx + 1);
+            }
+          };
+
+          utter.onerror = () => {
+            if (ttsState.wordTimer) {
+              clearTimeout(ttsState.wordTimer);
+              ttsState.wordTimer = null;
+            }
+            if (token === ttsState.runToken && !ttsState.muted) {
+              playSegment(segIdx + 1);
+            }
+          };
+
+          try {
+            window.speechSynthesis.speak(utter);
+          } catch (e) {
+            runFallbackClock();
+            playSegment(segIdx + 1);
+          }
+        }, delayBefore);
+      }
+
+      playSegment(0);
+    }
+
+    window.speakSection = function (id) {
+      const el = document.getElementById(id);
+      if (el) speakContainer(el, true);
+    };
+
+    document.getElementById("btn-master-mute").addEventListener("click", () => {
+      setMutedState(!ttsState.muted, true);
+    });
+
+    document.getElementById("btn-tts-read-all").addEventListener("click", () => {
+      if (ttsState.speaking) {
+        stopTTS(true);
+      } else {
+        speakContainer(document.getElementById("slide-surface"), true);
+      }
+    });
+
+    if ("speechSynthesis" in window) {
+      populateBrowserVoices();
+      window.speechSynthesis.onvoiceschanged = populateBrowserVoices;
+    }
+
+    document.getElementById("sel-voice-filter").addEventListener("change", populateBrowserVoices);
+    document.getElementById("sel-browser-voice").addEventListener("change", (e) => {
+      ttsState.selectedVoiceURI = e.target.value;
+      updateVoiceSummary();
+    });
+    document.getElementById("rng-tts-rate").addEventListener("input", (e) => {
+      ttsState.rate = parseFloat(e.target.value);
+      document.getElementById("lbl-tts-rate").textContent = `${ttsState.rate.toFixed(2)}x`;
+    });
+    document.getElementById("rng-tts-pitch").addEventListener("input", (e) => {
+      ttsState.pitch = parseFloat(e.target.value);
+      document.getElementById("lbl-tts-pitch").textContent = ttsState.pitch.toFixed(2);
+    });
+    document.getElementById("btn-test-voice").addEventListener("click", () => {
+      speakContainer(document.getElementById("voice-preview-box"), true);
+    });
+
+    // =========================================================================
+    // 6. MODALES DE INSTRUCCIONES Y AJUSTES
+    // =========================================================================
+    const instructionsModal = document.getElementById("instructions-modal");
+    const settingsModal = document.getElementById("settings-modal");
+
+    function openInstructionsModal() {
+      document.getElementById("instructions-body").innerHTML = `
+        <p>${tokenizeWords("1. Observa cuidadosamente las 6 láminas numeradas del 1 al 6 para distinguir entre fotografías reales de la historia del arte e imágenes generadas por IA.")}</p>
+        <p>${tokenizeWords("2. Para responder cada lámina, haz clic en la opción elegida o presiona directamente el número de opción (1 o 2) en el teclado. Luego presiona Enter o la Barra espaciadora para avanzar a la siguiente lámina.")}</p>
+        <p>${tokenizeWords("3. Usa el botón Ampliar con lupa (o la tecla L) para examinar los detalles con mayor precisión y regresa con Escape.")}</p>
+        <p style="padding: 12px 14px; border-radius: 14px; background: var(--primary-blue-soft); color: var(--primary-blue-dark); font-weight: 700;">
+          ${tokenizeWords("4. Al terminar el recorrido, reconstruye desde la memoria las tres láminas generadas por IA y sus fundamentos técnicos en la síntesis final.")}
+        </p>
+      `;
+      instructionsModal.classList.remove("hidden");
+      document.getElementById("btn-accept-instructions").focus();
+      if (!ttsState.muted) speakContainer(document.getElementById("instructions-card"), false);
+      else indexWordsInContainer(document.getElementById("instructions-card"));
+    }
+
+    function closeInstructionsModal() {
+      if (instructionsModal.classList.contains("hidden")) return;
+      stopTTS(true);
+      instructionsModal.classList.add("hidden");
+    }
+
+    function openSettingsModal() {
+      settingsModal.classList.remove("hidden");
+      document.getElementById("btn-accept-settings").focus();
+    }
+
+    function closeSettingsModal() {
+      if (settingsModal.classList.contains("hidden")) return;
+      settingsModal.classList.add("hidden");
+    }
+
+    document.getElementById("btn-open-instructions").addEventListener("click", openInstructionsModal);
+    document.getElementById("btn-close-instructions").addEventListener("click", closeInstructionsModal);
+    document.getElementById("btn-accept-instructions").addEventListener("click", closeInstructionsModal);
+    instructionsModal.addEventListener("click", (e) => { if (e.target === instructionsModal) closeInstructionsModal(); });
+
+    document.getElementById("btn-open-settings").addEventListener("click", openSettingsModal);
+    document.getElementById("btn-close-settings").addEventListener("click", closeSettingsModal);
+    document.getElementById("btn-accept-settings").addEventListener("click", closeSettingsModal);
+    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettingsModal(); });
+
+    const settingsDropzone = document.getElementById("settings-dropzone");
+    settingsDropzone.addEventListener("dragover", (e) => { e.preventDefault(); });
+    settingsDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        handleSmartBatchUpload(e.dataTransfer.files);
+      }
+    });
+
+    window.addEventListener("paste", (e) => {
+      if (settingsModal.classList.contains("hidden")) return;
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      const files = [];
+      for (const item of items) {
+        if (item.kind === "file" && item.type.startsWith("image/")) {
+          const f = item.getAsFile();
+          if (f) files.push(f);
+        }
+      }
+      if (files.length) handleSmartBatchUpload(files);
+    });
+
+    // =========================================================================
+    // 7. ESTADO DE NAVEGACIÓN Y RENDERIZADO DE LAS 8 PANTALLAS (0 A 7)
+    // =========================================================================
+    let currentScreen = 0;
+    const answersByLamina = {};
+    const finalPickedNums = new Set();
+    const finalPickedReasons = {};
+    let finalValidationState = null;
+
+    const slideSurface = document.getElementById("slide-surface");
+    const btnPrevSlide = document.getElementById("btn-prev-slide");
+    const btnNextSlide = document.getElementById("btn-next-slide");
+
+    function updateHeaderAndProgress() {
+      const pct = Math.round((currentScreen / 7) * 100);
+      document.getElementById("top-progress-bar").style.width = `${pct}%`;
+      document.getElementById("top-progress-label").textContent = `${pct} %`;
+      document.getElementById("progress-bar-role").setAttribute("aria-valuenow", String(pct));
+
+      btnPrevSlide.disabled = currentScreen === 0;
+      btnNextSlide.disabled = currentScreen === 7;
+
+      const kicker = document.getElementById("card-kicker");
+      const title = document.getElementById("card-screen-title");
+      const shortcutsText = document.getElementById("shortcuts-help-text");
+
+      if (currentScreen === 0) {
+        kicker.textContent = "Inicio del recorrido";
+        title.textContent = "Portada interactiva";
+        shortcutsText.innerHTML = `Teclado: <kbd>Enter</kbd> o <kbd>Espacio</kbd> Comenzar · <kbd>1</kbd> <kbd>2</kbd> Responder opciones · <kbd>L</kbd> Lupa · <kbd>M</kbd> Silenciar`;
+      } else if (currentScreen >= 1 && currentScreen <= 6) {
+        const lam = LAMINAS_DATA[currentScreen - 1];
+        const ans = answersByLamina[lam.num];
+        kicker.textContent = `Lámina ${lam.num} de 6`;
+        title.textContent = ans && lam.authorWork ? lam.authorWork : "Observación crítica de evidencia visual";
+        shortcutsText.innerHTML = `Puedes responder presionando <kbd>1</kbd> o <kbd>2</kbd> · <kbd>Enter</kbd> o <kbd>Espacio</kbd> Siguiente · <kbd>L</kbd> Lupa · <kbd>R</kbd> Reintentar`;
+      } else {
+        kicker.textContent = "Cierre reflexivo · Reconstrucción desde la memoria";
+        title.textContent = "Síntesis final en 3 pasos";
+        shortcutsText.innerHTML = `Teclado: <kbd>1</kbd>–<kbd>6</kbd> Marcar láminas en Paso 1 · <kbd>Enter</kbd> Comprobar síntesis final · <kbd>M</kbd> Silenciar`;
+      }
+    }
+
+    // Pantalla 0: Portada
+    function renderScreenPortada() {
+      ttsState.currentScopeEl = null;
+      slideSurface.innerHTML = `
+        <div id="sec-portada" class="slide-animate" style="justify-content: space-between; gap: 18px;">
+          <div class="hero-box">
+            <div class="hero-badge">
+              <span>🔍</span>
+              <span>${tokenizeWords("Mirada crítica · Arte fotográfico e inteligencia artificial")}</span>
+            </div>
+            <h2 class="hero-title">
+              ${tokenizeWords("IA o realidad: el gran dilema visual")}
+            </h2>
+            <p class="hero-desc">
+              ${tokenizeWords("Observa seis imágenes con mirada investigativa, analiza la coherencia de la luz, los reflejos y la arquitectura, y descubre cuáles pertenecen a la historia de la fotografía y cuáles fueron creadas por IA.")}
+            </p>
+            <div class="keyboard-tip-banner">
+              <span>⌨️</span>
+              <span>
+                ${tokenizeWords("Navegación rápida: puedes contestar haciendo clic o presionando el número de opción (1 o 2) en el teclado, y avanzar con Enter o la Barra espaciadora.")}
+              </span>
+            </div>
+
+            <div class="hero-controls-row">
+              <div class="segmented-audio" role="group" aria-label="Modo de audio inicial">
+                <button type="button" class="${ttsState.muted ? "is-selected" : ""}" onclick="setMutedState(true, false); renderScreenPortada();">
+                  🔇 Silencio
+                </button>
+                <button type="button" class="${!ttsState.muted ? "is-selected" : ""}" onclick="setMutedState(false, false); renderScreenPortada();">
+                  🔊 Lectura automática
+                </button>
+              </div>
+
+              <button id="btn-start-journey" type="button" class="btn-primary-magenta" onclick="navigateToScreen(1)">
+                <span>${tokenizeWords("Comenzar →")}</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="preview-section-label">
+              <span>${tokenizeWords("Previsualización de las 6 láminas (haz clic en Lupa para inspeccionar detalles)")}</span>
+              <span>1 – 6</span>
+            </div>
+            <div class="preview-grid">
+              ${LAMINAS_DATA.map(lam => {
+                const src = getActiveSrcForLamina(lam.num);
+                return `
+                  <article class="preview-card">
+                    <div class="preview-thumb-wrap" onclick="openFullscreenLoupe(${lam.num})">
+                      <img id="thumb-img-${lam.num}"
+                        src="${src}"
+                        onerror="handleImgFallback(this, ${lam.num})"
+                        alt="${escapeHtml(lam.alt)}" />
+                      <span class="preview-num-badge">Lámina ${lam.num}</span>
+                    </div>
+                    <button type="button" class="preview-loupe-btn" onclick="openFullscreenLoupe(${lam.num})">
+                      🔍 Lupa
+                    </button>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Pantallas 1 a 6: Láminas individuales
+    function renderScreenLamina(laminaIndex) {
+      const lam = LAMINAS_DATA[laminaIndex];
+      const answer = answersByLamina[lam.num];
+      const isLast = laminaIndex === LAMINAS_DATA.length - 1;
+      const nextLabel = isLast ? "Ir a la síntesis final →" : "Siguiente →";
+      const src = getActiveSrcForLamina(lam.num);
+      const sideClass = lam.imageSide === "right" ? "image-right" : "image-left";
+
+      slideSurface.innerHTML = `
+        <div class="slide-animate">
+          <div class="lamina-grid ${sideClass}">
+            <!-- Columna de fotografía y lupa -->
+            <div class="lamina-media-col">
+              <div class="photo-frame" onclick="openFullscreenLoupe(${lam.num})">
+                <img id="main-img-${lam.num}"
+                  src="${src}"
+                  onerror="handleImgFallback(this, ${lam.num})"
+                  alt="${escapeHtml(lam.alt)}" />
+                <span class="photo-tag">${lam.title}</span>
+              </div>
+
+              <button type="button" class="btn-loupe-wide" onclick="openFullscreenLoupe(${lam.num})">
+                <span>🔍 Ampliar con lupa</span>
+                <kbd>L</kbd>
+              </button>
+            </div>
+
+            <!-- Columna de enunciado, pregunta con cláusula "Contesta la pregunta:", opciones y retroalimentación -->
+            <div class="lamina-content-col">
+              <div id="q-block-${lam.num}" style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="question-header-row">
+                  <div>
+                    <span class="question-lead-in">${tokenizeWords(lam.leadIn)}</span>
+                    <span class="question-prompt-cue">${tokenizeWords("Contesta la pregunta:", "cue")}</span>
+                    <h3 class="question-text">${tokenizeWords(lam.question, "question")}</h3>
+                  </div>
+                  <button type="button" class="mini-audio-btn" onclick="speakSection('q-block-${lam.num}')" title="Escuchar pregunta">
+                    🔊
+                  </button>
+                </div>
+
+                <p class="answer-instruction-hint">
+                  💡 ${tokenizeWords("Haz clic en una opción o presiona el número 1 o 2 en tu teclado para contestar.")}
+                </p>
+
+                <div class="options-stack">
+                  ${lam.options.map((opt, idx) => {
+                    const numKey = idx + 1;
+                    let stateClass = "";
+                    let statusTag = "";
+                    if (answer) {
+                      if (opt.correct) {
+                        stateClass = "is-correct";
+                        statusTag = `<span style="font-size: 0.78rem; font-weight: 800; white-space: nowrap;">✓ Correcta</span>`;
+                      } else if (answer.key === opt.key) {
+                        stateClass = "is-wrong";
+                        statusTag = `<span style="font-size: 0.78rem; font-weight: 800; white-space: nowrap;">✕ Elegida</span>`;
+                      } else {
+                        stateClass = "is-dimmed";
+                      }
+                    }
+                    return `
+                      <button type="button" ${answer ? "disabled" : ""} data-opt-key="${opt.key}"
+                        class="option-card ${stateClass}">
+                        <span class="option-key-badge">
+                          <kbd>${numKey}</kbd>
+                          <span>${tokenizeWords(`${opt.key}.`)}</span>
+                        </span>
+                        <span class="option-label-text">${tokenizeWords(opt.text)}</span>
+                        ${statusTag}
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+
+              ${answer ? `
+                <div id="fb-block-${lam.num}" class="feedback-panel slide-animate ${answer.correct ? "fb-ok" : "fb-fail"}">
+                  <div class="feedback-top">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                      <span class="feedback-status-pill">
+                        ${tokenizeWords(answer.correct ? "¡Correcto!" : "Revisa el detalle")}
+                      </span>
+                      <h4 class="feedback-heading">
+                        ${tokenizeWords(`${lam.title} · ${lam.isAI ? "Generada por IA" : "Fotografía real"}`)}
+                      </h4>
+                    </div>
+                    <button type="button" class="mini-audio-btn" onclick="speakSection('fb-block-${lam.num}')" title="Escuchar explicación">
+                      🔊
+                    </button>
+                  </div>
+
+                  <p class="feedback-copy">${tokenizeWords(lam.explanation)}</p>
+
+                  <div class="feedback-actions">
+                    ${!answer.correct ? `
+                      <button type="button" class="btn-secondary" onclick="retryLamina(${lam.num}, ${laminaIndex})">
+                        <span>${tokenizeWords("↺ Volver a responder")}</span>
+                        <kbd>R</kbd>
+                      </button>
+                    ` : ""}
+                    <button id="btn-next-lamina-${lam.num}" type="button" class="btn-next-primary" onclick="navigateToScreen(${currentScreen + 1})">
+                      <span>${tokenizeWords(nextLabel)}</span>
+                      <kbd>Enter</kbd>
+                    </button>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+
+      slideSurface.querySelectorAll(".option-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (answersByLamina[lam.num]) return;
+          const opt = lam.options.find(o => o.key === btn.dataset.optKey);
+          if (!opt) return;
+
+          answersByLamina[lam.num] = { key: opt.key, correct: opt.correct };
+          playFeedbackSound(opt.correct ? "success" : "error");
+          renderScreenLamina(laminaIndex);
+          updateHeaderAndProgress();
+
+          // Transferir el foco de forma síncrona al botón Siguiente → dentro del fondo blanco
+          const nextBtn = document.getElementById(`btn-next-lamina-${lam.num}`);
+          if (nextBtn) nextBtn.focus();
+
+          const fbEl = document.getElementById(`fb-block-${lam.num}`);
+          ttsState.currentScopeEl = fbEl;
+          if (!ttsState.muted) speakContainer(fbEl, false);
+          else indexWordsInContainer(fbEl);
+        });
+      });
+
+      ttsState.currentScopeEl = answer
+        ? document.getElementById(`fb-block-${lam.num}`)
+        : document.getElementById(`q-block-${lam.num}`);
+    }
+
+    window.retryLamina = function (num, laminaIndex) {
+      stopTTS(true);
+      delete answersByLamina[num];
+      renderScreenLamina(laminaIndex);
+      updateHeaderAndProgress();
+      const qEl = document.getElementById(`q-block-${num}`);
+      if (qEl) indexWordsInContainer(qEl);
+    };
+
+    // Pantalla 7: Síntesis final en 3 pasos
+    function renderScreenFinal() {
+      ttsState.currentScopeEl = null;
+      const pickedSorted = Array.from(finalPickedNums).sort((a, b) => a - b);
+      const totalHits = Object.values(answersByLamina).filter(a => a && a.correct).length;
+
+      slideSurface.innerHTML = `
+        <div id="sec-final" class="slide-animate final-layout">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+            <div>
+              <h3 style="margin: 0; font-size: 1.32rem; font-weight: 800; color: var(--primary-blue-dark);">
+                ${tokenizeWords("Reconstrucción cognitiva y patrimonio fotográfico")}
+              </h3>
+              <p style="margin: 4px 0 0; font-size: 0.92rem; color: var(--text-secondary);">
+                ${tokenizeWords("Completa los tres pasos desde la memoria para validar tu análisis visual.")}
+              </p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="counter-pill">Recorrido: ${totalHits} de 6 aciertos</span>
+              <button type="button" class="pill-btn" onclick="speakSection('sec-final')">🔊 Leer consigna</button>
+            </div>
+          </div>
+
+          <!-- Paso 1 -->
+          <div class="final-step-card">
+            <div class="final-step-header">
+              <h4 class="final-step-title">
+                ${tokenizeWords("Paso 1: selecciona desde la memoria las 3 láminas generadas por IA (también con teclas 1 a 6).")}
+              </h4>
+              <span class="counter-pill">Seleccionadas: ${pickedSorted.length} de 3</span>
+            </div>
+
+            <div class="final-pick-grid">
+              ${LAMINAS_DATA.map(lam => {
+                const isPicked = finalPickedNums.has(lam.num);
+                const src = getActiveSrcForLamina(lam.num);
+                return `
+                  <div class="pick-tile ${isPicked ? "is-picked" : ""}">
+                    <div class="preview-thumb-wrap" onclick="openFullscreenLoupe(${lam.num})">
+                      <img id="thumb-img-${lam.num}"
+                        src="${src}"
+                        onerror="handleImgFallback(this, ${lam.num})"
+                        alt="Miniatura ${lam.num}" />
+                      <span class="preview-num-badge">${lam.num}</span>
+                    </div>
+                    <button type="button" class="preview-loupe-btn" onclick="openFullscreenLoupe(${lam.num})">
+                      🔍 Lupa
+                    </button>
+                    <button type="button" class="pick-toggle-btn" onclick="toggleFinalPick(${lam.num})">
+                      ${isPicked ? "☑" : "☐"} ${tokenizeWords(`Lámina ${lam.num}`)}
+                    </button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- Paso 2 -->
+          <div class="final-step-card">
+            <div class="final-step-header">
+              <h4 class="final-step-title">
+                ${tokenizeWords("Paso 2: asocia cada lámina sintética seleccionada con su indicio físico.")}
+              </h4>
+            </div>
+
+            ${pickedSorted.length === 0 ? `
+              <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">
+                ${tokenizeWords("Marca arriba las 3 láminas generadas por IA para habilitar los selectores de fundamento técnico.")}
+              </p>
+            ` : `
+              <div class="reasons-grid">
+                ${pickedSorted.map(num => {
+                  const chosen = finalPickedReasons[num] || "";
+                  return `
+                    <div class="reason-box">
+                      <strong style="color: var(--primary-blue); font-size: 0.88rem;">
+                        ${tokenizeWords(`Lámina ${num}`)}
+                      </strong>
+                      <select onchange="setFinalReason(${num}, this.value)" aria-label="Indicio físico de la lámina ${num}">
+                        <option value="">-- Selecciona el indicio físico --</option>
+                        ${CAUSAL_OPTIONS.map(opt => `
+                          <option value="${opt.id}" ${chosen === opt.id ? "selected" : ""}>${escapeHtml(opt.text)}</option>
+                        `).join("")}
+                      </select>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </div>
+
+          <!-- Paso 3 -->
+          <div class="final-step-card">
+            <div class="final-step-header">
+              <h4 class="final-step-title">
+                ${tokenizeWords("Paso 3: escribe los tres números separados por coma y pulsa Comprobar síntesis final ✓.")}
+              </h4>
+            </div>
+
+            <div class="sequence-row">
+              <input id="inp-final-sequence" type="text" inputmode="numeric" placeholder="Ejemplo: 1, 2, 3" class="sequence-input" />
+              <button type="button" class="btn-primary-magenta" onclick="verifyFinalSynthesis()">
+                <span>${tokenizeWords("Comprobar síntesis final ✓")}</span>
+              </button>
+            </div>
+
+            ${finalValidationState ? (finalValidationState.ok ? `
+              <div id="final-result-card" class="diploma-card slide-animate" style="margin-top: 16px;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 2.2rem;">🏅</span>
+                    <div>
+                      <span class="feedback-status-pill" style="background: var(--success-border); margin-bottom: 4px;">
+                        ${tokenizeWords("Diagnóstico verificado · Mirada crítica acreditada")}
+                      </span>
+                      <h4 style="margin: 0; font-size: 1.18rem; font-weight: 800; color: #064e3b;">
+                        ${tokenizeWords(finalValidationState.title)}
+                      </h4>
+                    </div>
+                  </div>
+                  <button type="button" class="pill-btn" onclick="speakSection('final-result-card')">🔊 Escuchar</button>
+                </div>
+
+                <p style="margin: 0; font-size: 0.94rem; color: var(--text-main);">
+                  ${tokenizeWords(finalValidationState.message)}
+                </p>
+
+                <div>
+                  <strong style="display: block; font-size: 0.9rem; color: var(--primary-blue-dark); margin-bottom: 8px;">
+                    ${tokenizeWords("Resumen cultural de las tres fotografías reales del recorrido (láminas 1, 3 y 6):")}
+                  </strong>
+                  <ul class="cultural-list">
+                    <li>
+                      <strong style="color: var(--primary-blue);">Lámina 1:</strong>
+                      ${tokenizeWords("«Madre migrante» (1936), Dorothea Lange — fotografía documental sobre la Gran Depresión.")}
+                    </li>
+                    <li>
+                      <strong style="color: var(--primary-blue);">Lámina 3:</strong>
+                      ${tokenizeWords("«Edificio Flatiron, Nueva York» (1938), Berenice Abbott — geometría y perspectiva urbana real.")}
+                    </li>
+                    <li>
+                      <strong style="color: var(--primary-blue);">Lámina 6:</strong>
+                      ${tokenizeWords("«El río Snake, Wyoming» (1942), Ansel Adams — coherencia óptica y escala natural del paisaje.")}
+                    </li>
+                  </ul>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px;">
+                  <button type="button" class="btn-primary-magenta" style="padding: 9px 18px; font-size: 0.86rem;" onclick="playFeedbackSound('victory'); launchConfettiCelebration();">
+                    <span>🎉 Lanzar papel picado</span>
+                  </button>
+                  <button type="button" class="btn-next-primary" onclick="resetActivity()">
+                    <span>↺ Reiniciar actividad</span>
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div id="final-result-card" class="feedback-panel fb-fail slide-animate" style="margin-top: 16px;">
+                <div class="feedback-top">
+                  <h4 class="feedback-heading" style="color: var(--error-red);">
+                    🔎 ${tokenizeWords(finalValidationState.title)}
+                  </h4>
+                  <button type="button" class="mini-audio-btn" onclick="speakSection('final-result-card')">🔊</button>
+                </div>
+                <p class="feedback-copy">${tokenizeWords(finalValidationState.message)}</p>
+              </div>
+            `) : ""}
+          </div>
+        </div>
+      `;
+
+      ttsState.currentScopeEl = finalValidationState
+        ? document.getElementById("final-result-card")
+        : document.getElementById("sec-final");
+    }
+
+    window.toggleFinalPick = function (num) {
+      finalValidationState = null;
+      if (finalPickedNums.has(num)) {
+        finalPickedNums.delete(num);
+        delete finalPickedReasons[num];
+      } else {
+        if (finalPickedNums.size >= 3) {
+          const oldest = finalPickedNums.values().next().value;
+          finalPickedNums.delete(oldest);
+          delete finalPickedReasons[oldest];
+        }
+        finalPickedNums.add(num);
+      }
+      renderScreenFinal();
+      indexWordsInContainer(document.getElementById("sec-final"));
+    };
+
+    window.setFinalReason = function (num, reasonId) {
+      finalPickedReasons[num] = reasonId;
+      finalValidationState = null;
+    };
+
+    window.verifyFinalSynthesis = function () {
+      const pickedArr = Array.from(finalPickedNums).sort((a, b) => a - b);
+      const inp = document.getElementById("inp-final-sequence");
+      const rawVal = inp ? inp.value : "";
+      const typedNums = Array.from(new Set(
+        rawVal.split(/[\s,;.-]+/).map(s => Number(s)).filter(n => n >= 1 && n <= 6)
+      )).sort((a, b) => a - b);
+
+      if (pickedArr.length !== 3) {
+        playFeedbackSound("error");
+        finalValidationState = {
+          ok: false,
+          title: "Selecciona 3 láminas en el Paso 1",
+          message: "Marca exactamente tres miniaturas generadas por IA antes de comprobar tu síntesis final."
+        };
+      } else if (pickedArr.some(n => !finalPickedReasons[n])) {
+        playFeedbackSound("error");
+        finalValidationState = {
+          ok: false,
+          title: "Completa los indicios físicos en el Paso 2",
+          message: "Selecciona el fundamento técnico que delata a cada una de las tres láminas marcadas."
+        };
+      } else if (typedNums.length !== 3) {
+        playFeedbackSound("error");
+        finalValidationState = {
+          ok: false,
+          title: "Escribe los tres números en el Paso 3",
+          message: "Ingresa los tres números separados por coma antes de comprobar."
+        };
+      } else {
+        const pickOk = pickedArr.join(",") === "2,4,5";
+        const reasonsOk = pickedArr.every(n => {
+          const lam = LAMINAS_DATA.find(l => l.num === n);
+          return lam && lam.reasonId === finalPickedReasons[n];
+        });
+        const seqOk = typedNums.join(",") === "2,4,5";
+
+        if (pickOk && reasonsOk && seqOk) {
+          playFeedbackSound("victory");
+          launchConfettiCelebration();
+          finalValidationState = {
+            ok: true,
+            title: "¡Felicitaciones! Has completado el desafío visual con éxito",
+            message: "Identificaste y justificaste con precisión las tres imágenes generadas por IA (láminas 2, 4 y 5) y las distinguiste de tres obras maestras de la fotografía documental y artística."
+          };
+        } else {
+          playFeedbackSound("error");
+          finalValidationState = {
+            ok: false,
+            title: "Revisa tu selección, los indicios físicos o los números escritos",
+            message: "Alguno de los números o fundamentos seleccionados no coincide con la evidencia visual. Puedes usar la lupa de cada miniatura para volver a observar."
+          };
+        }
+      }
+
+      renderScreenFinal();
+      const inpAfter = document.getElementById("inp-final-sequence");
+      if (inpAfter) inpAfter.value = rawVal;
+
+      const cardEl = document.getElementById("final-result-card");
+      ttsState.currentScopeEl = cardEl;
+      if (!ttsState.muted) speakContainer(cardEl, false);
+      else indexWordsInContainer(cardEl);
+    };
+
+    window.resetActivity = function () {
+      stopConfettiCelebration();
+      Object.keys(answersByLamina).forEach(k => delete answersByLamina[k]);
+      finalPickedNums.clear();
+      Object.keys(finalPickedReasons).forEach(k => delete finalPickedReasons[k]);
+      finalValidationState = null;
+      navigateToScreen(0);
+    };
+
+    // =========================================================================
+    // 8. NAVEGACIÓN POR TECLADO GLOBAL (CORREGIDO AVANCE CON ENTER / ESPACIO)
+    // =========================================================================
+    function isFormFieldFocused(el) {
+      if (!el) return false;
+      const tag = (el.tagName || "").toLowerCase();
+      return tag === "input" || tag === "select" || tag === "textarea" || Boolean(el.isContentEditable);
+    }
+
+    function isAdvanceKey(e) {
+      return e.key === "Enter" || e.code === "NumpadEnter" || e.key === " " || e.code === "Space";
+    }
+
+    window.addEventListener("keydown", (e) => {
+      const isInstructionsOpen = !instructionsModal.classList.contains("hidden");
+      const isSettingsOpen = !settingsModal.classList.contains("hidden");
+
+      if (e.key === "Escape") {
+        if (loupeState.open) { e.preventDefault(); closeFullscreenLoupe(); return; }
+        if (isInstructionsOpen) { e.preventDefault(); closeInstructionsModal(); return; }
+        if (isSettingsOpen) { e.preventDefault(); closeSettingsModal(); return; }
+      }
+
+      if (loupeState.open) {
+        if (e.key === "1") { e.preventDefault(); setLoupeZoom(1); return; }
+        if (e.key === "2") { e.preventDefault(); setLoupeZoom(1.75); return; }
+        if (e.key === "3") { e.preventDefault(); setLoupeZoom(2.5); return; }
+        if (e.key === "4") { e.preventDefault(); setLoupeZoom(3.5); return; }
+        if (e.key === "c" || e.key === "C") { e.preventDefault(); togglePrecisionLens(); return; }
+        if (e.key === "+" || e.key === "=") { e.preventDefault(); setLoupeZoom(loupeState.zoom + 0.5); return; }
+        if (e.key === "-") { e.preventDefault(); setLoupeZoom(loupeState.zoom - 0.5); return; }
+        if (e.key === "ArrowLeft") { e.preventDefault(); loupeState.panX += 45; applyLoupeTransform(); return; }
+        if (e.key === "ArrowRight") { e.preventDefault(); loupeState.panX -= 45; applyLoupeTransform(); return; }
+        if (e.key === "ArrowUp") { e.preventDefault(); loupeState.panY += 45; applyLoupeTransform(); return; }
+        if (e.key === "ArrowDown") { e.preventDefault(); loupeState.panY -= 45; applyLoupeTransform(); return; }
+        return;
+      }
+
+      if (currentScreen === 7 && (e.key === "Enter" || e.code === "NumpadEnter") && document.activeElement && document.activeElement.id === "inp-final-sequence") {
+        e.preventDefault();
+        verifyFinalSynthesis();
+        return;
+      }
+
+      if (isInstructionsOpen || isSettingsOpen || isFormFieldFocused(document.activeElement)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const k = e.key.toLowerCase();
+
+      if (k === "m") {
+        e.preventDefault();
+        setMutedState(!ttsState.muted, true);
+        return;
+      }
+      if (k === "s") {
+        e.preventDefault();
+        if (ttsState.speaking) stopTTS(true);
+        else speakContainer(document.getElementById("slide-surface"), true);
+        return;
+      }
+      if (e.key === "ArrowLeft" && currentScreen > 0) {
+        e.preventDefault();
+        navigateToScreen(currentScreen - 1);
+        return;
+      }
+      if (e.key === "ArrowRight" && currentScreen < 7) {
+        e.preventDefault();
+        navigateToScreen(currentScreen + 1);
+        return;
+      }
+
+      // Portada: Enter o Espacio avanza directo a la Lámina 1
+      if (currentScreen === 0 && isAdvanceKey(e)) {
+        e.preventDefault();
+        navigateToScreen(1);
+        return;
+      }
+
+      // Láminas 1 a 6: responder con 1 / 2 y avanzar con Enter / Espacio sin quedar atrapado ni duplicar
+      if (currentScreen >= 1 && currentScreen <= 6) {
+        const lam = LAMINAS_DATA[currentScreen - 1];
+        const answer = answersByLamina[lam.num];
+
+        if (k === "l") {
+          e.preventDefault();
+          openFullscreenLoupe(lam.num);
+          return;
+        }
+        if (!answer && (e.key === "1" || e.key === "2")) {
+          const btns = slideSurface.querySelectorAll(".option-card");
+          const targetBtn = btns[Number(e.key) - 1];
+          if (targetBtn) {
+            e.preventDefault();
+            targetBtn.click();
+          }
+          return;
+        }
+        if (answer && !answer.correct && k === "r") {
+          e.preventDefault();
+          retryLamina(lam.num, currentScreen - 1);
+          return;
+        }
+        if (answer && isAdvanceKey(e)) {
+          e.preventDefault();
+          navigateToScreen(currentScreen + 1);
+          return;
+        }
+      }
+
+      if (currentScreen === 7 && /^[1-6]$/.test(e.key)) {
+        e.preventDefault();
+        toggleFinalPick(Number(e.key));
+      }
+    });
+
+    // =========================================================================
+    // 9. INICIALIZACIÓN GENERAL
+    // =========================================================================
+    function renderCurrentScreen(autoSpeak = true) {
+      stopTTS(true);
+      if (currentScreen === 0) renderScreenPortada();
+      else if (currentScreen >= 1 && currentScreen <= 6) renderScreenLamina(currentScreen - 1);
+      else renderScreenFinal();
+
+      updateHeaderAndProgress();
+      const scope = ttsState.currentScopeEl || document.getElementById("slide-surface");
+      if (autoSpeak && !ttsState.muted) speakContainer(scope, false);
+      else indexWordsInContainer(scope);
+    }
+
+    window.navigateToScreen = function (target) {
+      currentScreen = Math.max(0, Math.min(7, target));
+      renderCurrentScreen(true);
+    };
+
+    btnPrevSlide.addEventListener("click", () => { if (currentScreen > 0) navigateToScreen(currentScreen - 1); });
+    btnNextSlide.addEventListener("click", () => { if (currentScreen < 7) navigateToScreen(currentScreen + 1); });
+
+    window.addEventListener("load", async () => {
+      await loadCustomImagesFromDb();
+      preloadAuthenticImagesInBackground();
+      populateBrowserVoices();
+      updateMuteButtonsUI();
+      renderCurrentScreen(true);
+    });
+  </script>
+</body>
+</html>
